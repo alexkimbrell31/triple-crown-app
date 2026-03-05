@@ -1,0 +1,50 @@
+import { Request, Response, NextFunction } from 'express';
+import { authService } from '@/services/authService';
+
+export interface AuthRequest extends Request {
+  user?: {
+    id: string;
+    email: string;
+    role: string;
+  };
+}
+
+export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  const token = req.cookies?.accessToken;
+
+  if (!token) {
+    return res.status(401).json({ error: 'Unauthorized: No token provided' });
+  }
+
+  const payload = authService.verifyAccessToken(token);
+  if (!payload) {
+    return res.status(401).json({ error: 'Unauthorized: Invalid token' });
+  }
+
+  req.user = {
+    id: payload.id,
+    email: payload.email,
+    role: payload.role,
+  };
+
+  next();
+}
+
+export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  authMiddleware(req, res, () => {
+    if (req.user?.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden: Admin access required' });
+    }
+    next();
+  });
+}
+
+export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
+  console.error('Error:', err);
+
+  if (err.status) {
+    return res.status(err.status).json({ error: err.message });
+  }
+
+  res.status(500).json({ error: 'Internal server error' });
+}
