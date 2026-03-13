@@ -29,10 +29,10 @@ export default function Home() {
     <Container maxWidth="lg">
       <Box sx={{ py: 4 }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          Welcome to Triple Crown
+          Welcome to the Triple Crown
         </Typography>
         <Typography variant="body1">
-          The ultimate tournament scoring and tracking application.
+          The ultimate scoring and tracking app for the ultimate competition.
         </Typography>
       </Box>
     </Container>

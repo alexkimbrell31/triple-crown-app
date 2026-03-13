@@ -1,4 +1,7 @@
 import { Express } from 'express';
+import { authRoutes } from '@/routes/authRoutes';
+import { tournamentRoutes } from '@/routes/tournamentRoutes';
+import { scoreRoutes } from '@/routes/scoreRoutes';
 
 export function setupRoutes(app: Express): void {
   // Health check
@@ -6,14 +9,11 @@ export function setupRoutes(app: Express): void {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  // TODO: Add auth routes
-  // app.use('/api/auth', authRoutes);
+  app.use('/api/auth', authRoutes);
 
-  // TODO: Add tournament routes
-  // app.use('/api/tournaments', tournamentRoutes);
+  app.use('/api/tournaments', tournamentRoutes);
 
-  // TODO: Add score routes
-  // app.use('/api/scores', scoreRoutes);
+  app.use('/api/scores', scoreRoutes);
 
   // TODO: Add user routes
   // app.use('/api/users', userRoutes);

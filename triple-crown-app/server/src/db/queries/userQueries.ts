@@ -1,9 +1,5 @@
 import { getDatabase } from '@/db';
-import { v4 as uuidv4 } from 'crypto';
-import bcrypt from 'bcryptjs';
 import { User } from '@/types';
-
-const crypto = require('crypto');
 
 export class UserQueries {
   static getUserById(id: string): User | undefined {
@@ -26,7 +22,7 @@ export class UserQueries {
 
   static createUser(email: string, passwordHash: string, name: string, role: 'player' | 'admin' = 'player'): User {
     const db = getDatabase();
-    const id = crypto.randomUUID();
+    const id = globalThis.crypto.randomUUID();
     const now = new Date().toISOString();
 
     db.prepare(`

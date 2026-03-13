@@ -15,7 +15,7 @@ const theme = createTheme({
   },
 });
 
-export function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
