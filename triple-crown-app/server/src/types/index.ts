@@ -1,4 +1,4 @@
-export type UserRole = 'player' | 'admin';
+export type UserRole = 'player' | 'admin' | 'superadmin';
 export type TournamentStatus = 'planning' | 'active' | 'completed';
 export type EventType = 'disc-golf' | 'golf' | 'putt-putt';
 export type EventStatus = 'pending' | 'active' | 'completed';

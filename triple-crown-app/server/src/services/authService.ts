@@ -3,10 +3,10 @@ import bcrypt from 'bcryptjs';
 import { User, JwtPayload } from '@/types';
 
 export class AuthService {
-  private JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-key';
-  private REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET || 'dev-refresh-secret';
-  private JWT_EXPIRY = '15m';
-  private REFRESH_EXPIRY = '7d';
+  private JWT_SECRET: jwt.Secret = process.env.JWT_SECRET || 'dev-secret-key';
+  private REFRESH_TOKEN_SECRET: jwt.Secret = process.env.REFRESH_TOKEN_SECRET || 'dev-refresh-secret';
+  private JWT_EXPIRY: jwt.SignOptions['expiresIn'] = '15m';
+  private REFRESH_EXPIRY: jwt.SignOptions['expiresIn'] = '7d';
 
   async hashPassword(password: string): Promise<string> {
     const salt = await bcrypt.genSalt(10);

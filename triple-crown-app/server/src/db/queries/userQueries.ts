@@ -20,7 +20,7 @@ export class UserQueries {
     return rows.map(row => this.mapRow(row));
   }
 
-  static createUser(email: string, passwordHash: string, name: string, role: 'player' | 'admin' = 'player'): User {
+  static createUser(email: string, passwordHash: string, name: string, role: 'player' | 'admin' | 'superadmin' = 'player'): User {
     const db = getDatabase();
     const id = globalThis.crypto.randomUUID();
     const now = new Date().toISOString();

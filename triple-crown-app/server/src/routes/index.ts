@@ -2,6 +2,8 @@ import { Express } from 'express';
 import { authRoutes } from '@/routes/authRoutes';
 import { tournamentRoutes } from '@/routes/tournamentRoutes';
 import { scoreRoutes } from '@/routes/scoreRoutes';
+import { eventRoutes } from '@/routes/eventRoutes';
+import { userRoutes } from '@/routes/userRoutes';
 
 export function setupRoutes(app: Express): void {
   // Health check
@@ -13,10 +15,11 @@ export function setupRoutes(app: Express): void {
 
   app.use('/api/tournaments', tournamentRoutes);
 
+  app.use('/api/events', eventRoutes);
+
   app.use('/api/scores', scoreRoutes);
 
-  // TODO: Add user routes
-  // app.use('/api/users', userRoutes);
+  app.use('/api/users', userRoutes);
 
   // TODO: Add analytics routes
   // app.use('/api/analytics', analyticsRoutes);

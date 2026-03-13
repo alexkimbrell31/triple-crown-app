@@ -32,7 +32,7 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
 
 export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
   authMiddleware(req, res, () => {
-    if (req.user?.role !== 'admin') {
+    if (req.user?.role !== 'admin' && req.user?.role !== 'superadmin') {
       return res.status(403).json({ error: 'Forbidden: Admin access required' });
     }
     next();
@@ -41,6 +41,7 @@ export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunct
 
 export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
   console.error('Error:', err);
+  void next;
 
   if (err.status) {
     return res.status(err.status).json({ error: err.message });
