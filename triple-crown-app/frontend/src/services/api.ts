@@ -1,10 +1,18 @@
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import { AuthResponse, Leaderboard, PlayerOdds, Score, Tournament } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
+interface CustomAxiosConfig extends AxiosRequestConfig {
+  _retry?: boolean;
+  _isRefreshRequest?: boolean;
+}
+
 class ApiClient {
   private client: AxiosInstance;
+  private isRefreshing = false;
+  private refreshPromise: Promise<void> | null = null;
+  private onLogout?: () => void;
 
   constructor() {
     this.client = axios.create({
@@ -19,18 +27,42 @@ class ApiClient {
     this.client.interceptors.response.use(
       (response) => response,
       async (error) => {
-        const originalRequest = error.config;
+        const originalRequest = error.config as CustomAxiosConfig;
 
+        // If this is a refresh request that failed, don't try to refresh again
+        if (originalRequest._isRefreshRequest) {
+          // Refresh token is invalid, need to logout
+          this.handleRefreshFailure();
+          return Promise.reject(error);
+        }
+
+        // If we get a 401 on a regular request, try to refresh
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
-          try {
-            await this.refreshToken();
-            return this.client(originalRequest);
-          } catch {
-            // Redirect to login
-            if (typeof window !== 'undefined') {
-              window.location.href = '/login';
+
+          // If already refreshing, wait for the refresh to complete
+          if (this.isRefreshing && this.refreshPromise) {
+            try {
+              await this.refreshPromise;
+              return this.client(originalRequest);
+            } catch {
+              return Promise.reject(error);
             }
+          }
+
+          // Start refresh process
+          this.isRefreshing = true;
+          this.refreshPromise = this.refreshToken();
+
+          try {
+            await this.refreshPromise;
+            return this.client(originalRequest);
+          } catch (refreshError) {
+            // Refresh failed, logout the user
+            return Promise.reject(refreshError);
+          } finally {
+            this.isRefreshing = false;
+            this.refreshPromise = null;
           }
         }
 
@@ -39,9 +71,22 @@ class ApiClient {
     );
   }
 
+  // Register logout callback for when refresh fails
+  setOnLogout(callback: () => void): void {
+    this.onLogout = callback;
+  }
+
+  private handleRefreshFailure(): void {
+    // Call logout callback if registered
+    // The callback is responsible for handling redirect logic
+    if (this.onLogout) {
+      this.onLogout();
+    }
+  }
+
   // Auth endpoints
   async signup(email: string, password: string, name: string): Promise<AuthResponse> {
-    const response = await this.client.post('/auth/signup', {
+    const response = await this.client.post('/auth/register', {
       email,
       password,
       name,
@@ -62,7 +107,10 @@ class ApiClient {
   }
 
   async refreshToken(): Promise<void> {
-    await this.client.post('/auth/refresh');
+    const config: CustomAxiosConfig = {
+      _isRefreshRequest: true,
+    };
+    await this.client.post('/auth/refresh', {}, config);
   }
 
   // Tournament endpoints
@@ -130,8 +178,8 @@ class ApiClient {
 
   // User endpoints
   async getCurrentUser() {
-    const response = await this.client.get('/users/me');
-    return response.data;
+    const response = await this.client.get('/auth/me');
+    return response.data.user;
   }
 
   async getUser(userId: string) {

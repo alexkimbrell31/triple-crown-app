@@ -69,5 +69,4 @@ export interface PlayerOdds {
 
 export interface AuthResponse {
   user: User;
-  accessToken: string;
 }
