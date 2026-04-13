@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -7,15 +8,52 @@ import {
   Container,
   Box,
   Typography,
+  Card,
+  CardContent,
   Button,
   AppBar,
   Toolbar,
   Chip,
   CircularProgress,
+  Stack,
 } from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import GolfCourseIcon from '@mui/icons-material/GolfCourse';
+import SportsIcon from '@mui/icons-material/Sports';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+
+interface SportItem {
+  title: string;
+  subtitle: string;
+  icon: React.ReactNode;
+  route: string;
+  color: string;
+}
+
+const sportItems: SportItem[] = [
+  {
+    title: 'Golf',
+    subtitle: '18 holes - Par 72',
+    icon: <GolfCourseIcon fontSize="large" />,
+    route: '/scorecards/golf',
+    color: '#2e7d32',
+  },
+  {
+    title: 'Disc Golf',
+    subtitle: '18 holes - Par 58',
+    icon: <SportsIcon fontSize="large" />,
+    route: '/scorecards/disc-golf',
+    color: '#1565c0',
+  },
+  {
+    title: 'Putt Putt',
+    subtitle: '18 holes - Par 36',
+    icon: <GolfCourseIcon fontSize="large" />,
+    route: '/scorecards/putt-putt',
+    color: '#7b1fa2',
+  },
+];
 
 export default function ScorecardsPage() {
   const router = useRouter();
@@ -44,13 +82,12 @@ export default function ScorecardsPage() {
 
   return (
     <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50' }}>
-      {/* Top Nav */}
       <AppBar position="static" elevation={1}>
         <Toolbar>
           <Button
             color="inherit"
             startIcon={<ArrowBackIcon />}
-            onClick={() => router.back()}
+            onClick={() => router.push('/')}
             sx={{ mr: 2 }}
           >
             Back
@@ -76,17 +113,64 @@ export default function ScorecardsPage() {
         </Toolbar>
       </AppBar>
 
-      {/* Main Content */}
       <Container maxWidth="lg" sx={{ py: 5 }}>
-        <Box sx={{ textAlign: 'center', py: 8 }}>
-          <EmojiEventsIcon sx={{ fontSize: 80, color: 'grey.300', mb: 2 }} />
-          <Typography variant="h5" fontWeight="bold" gutterBottom>
-            Coming Soon
+        <Box sx={{ mb: 4 }}>
+          <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom>
+            Choose a Sport
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            Scorecards feature is under development.
+            Select a sport to start entering your scorecard.
           </Typography>
         </Box>
+
+        <Stack spacing={2}>
+          {sportItems.map((item) => (
+            <Link key={item.route} href={item.route} style={{ textDecoration: 'none' }}>
+              <Card
+                sx={{
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease-in-out',
+                  '&:hover': {
+                    boxShadow: 4,
+                    transform: 'translateY(-2px)',
+                  },
+                  '&:active': {
+                    transform: 'translateY(0px)',
+                  },
+                }}
+              >
+                <CardContent sx={{ p: 3 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 56,
+                        height: 56,
+                        borderRadius: 2,
+                        bgcolor: `${item.color}15`,
+                        color: item.color,
+                        flexShrink: 0,
+                      }}
+                    >
+                      {item.icon}
+                    </Box>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant="subtitle1" fontWeight="600" noWrap>
+                        {item.title}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" noWrap>
+                        {item.subtitle}
+                      </Typography>
+                    </Box>
+                    <ChevronRightIcon sx={{ color: 'text.secondary', flexShrink: 0 }} />
+                  </Box>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </Stack>
       </Container>
     </Box>
   );
