@@ -27,7 +27,17 @@ export interface Event {
   order: number;
   status: 'pending' | 'active' | 'completed';
   coursePar: number;
+  holePars: number[];
   createdAt: string;
+}
+
+export interface HoleScore {
+  id: string;
+  scoreId: string;
+  holeNumber: number;
+  strokes: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Score {
@@ -39,6 +49,18 @@ export interface Score {
   createdAt: string;
   updatedAt: string;
   createdBy: string;
+  holes?: HoleScore[];
+}
+
+export interface Round {
+  score: Score | null;
+  holes: HoleScore[];
+}
+
+export interface PlayerRoundState {
+  playerId: string;
+  playerName: string;
+  scores: (number | null)[];
 }
 
 export interface Leaderboard {

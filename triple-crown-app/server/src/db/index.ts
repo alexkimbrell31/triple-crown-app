@@ -20,6 +20,11 @@ export function closeDatabase(): void {
   }
 }
 
+function columnExists(database: Database.Database, table: string, column: string): boolean {
+  const rows = database.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  return rows.some(row => row.name === column);
+}
+
 export async function initializeDatabase(): Promise<void> {
   const database = getDatabase();
   
@@ -62,6 +67,7 @@ export async function initializeDatabase(): Promise<void> {
       order_num INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
       course_par INTEGER NOT NULL,
+      hole_pars TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE
     );
@@ -87,5 +93,24 @@ export async function initializeDatabase(): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS idx_scores_tournament_event ON scores(tournament_id, event_id);
     CREATE INDEX IF NOT EXISTS idx_scores_player ON scores(player_id);
+
+    -- Hole scores table (per-hole strokes for a given score row)
+    CREATE TABLE IF NOT EXISTS hole_scores (
+      id TEXT PRIMARY KEY,
+      score_id TEXT NOT NULL,
+      hole_number INTEGER NOT NULL,
+      strokes INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (score_id) REFERENCES scores(id) ON DELETE CASCADE,
+      UNIQUE(score_id, hole_number)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_hole_scores_score ON hole_scores(score_id);
   `);
+
+  // Idempotent migration for existing DBs: ensure events.hole_pars exists.
+  if (!columnExists(database, 'events', 'hole_pars')) {
+    database.exec('ALTER TABLE events ADD COLUMN hole_pars TEXT');
+  }
 }

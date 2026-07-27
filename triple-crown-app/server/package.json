@@ -10,7 +10,8 @@
     "lint": "eslint src --ext .ts",
     "test": "jest",
     "test:watch": "jest --watch",
-    "migrate": "ts-node src/db/migrations/run.ts"
+    "migrate": "ts-node src/db/migrations/run.ts",
+    "seed": "ts-node -r tsconfig-paths/register --transpile-only src/db/seed.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

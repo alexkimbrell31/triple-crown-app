@@ -1,11 +1,22 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Box, Button } from '@mui/material';
 
+/**
+ * Aggregated per-hole indicator state across all players being scored.
+ *
+ *   empty   – no player has scored the hole yet
+ *   partial – at least one but not all players have a score entered
+ *   saved   – every player has a saved score for the hole
+ *   pending – at least one player has a pending/saving write
+ *   error   – at least one player's write has errored
+ */
+export type HoleIndicator = 'empty' | 'partial' | 'saved' | 'pending' | 'error';
+
 interface HoleFooterNavProps {
-  activeTab: number;              // 0–19
-  scores: (number | null)[];      // length-18 score array
+  activeTab: number;                    // 0–19
+  holeIndicators: HoleIndicator[];      // length-18 array, hole 1 at index 0
   onTabChange: (tab: number) => void;
 }
 
@@ -23,15 +34,35 @@ function tabLabel(index: number): string {
   return 'Full';
 }
 
+function tabToHoleIdx(tabIndex: number): number | null {
+  if (tabIndex === 9 || tabIndex === 19) return null;
+  return tabIndex <= 8 ? tabIndex : tabIndex - 1;
+}
+
+function dotColorFor(indicator: HoleIndicator): string | undefined {
+  switch (indicator) {
+    case 'error':
+      return '#f44336';
+    case 'pending':
+      return '#ff9800';
+    case 'saved':
+      return '#4caf50';
+    case 'partial':
+      return '#9e9e9e';
+    case 'empty':
+    default:
+      return undefined;
+  }
+}
+
 export default function HoleFooterNav({
   activeTab,
-  scores,
+  holeIndicators,
   onTabChange,
 }: HoleFooterNavProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
 
-  // Auto-scroll the active tab into view when it changes
   useEffect(() => {
     if (activeRef.current && containerRef.current) {
       activeRef.current.scrollIntoView({
@@ -41,14 +72,6 @@ export default function HoleFooterNav({
       });
     }
   }, [activeTab]);
-
-  /** Return a small dot colour to indicate whether a hole has a score entered */
-  function dotColor(index: number): string | undefined {
-    // Summary tabs don't get a dot
-    if (index === 9 || index === 19) return undefined;
-    const holeIdx = index <= 8 ? index : index - 1; // map tab index → scores[] index
-    return scores[holeIdx] !== null ? '#4caf50' : undefined;
-  }
 
   return (
     <Box
@@ -67,14 +90,15 @@ export default function HoleFooterNav({
         py: 1,
         gap: 0.5,
         zIndex: 1100,
-        // Hide scrollbar but keep scrolling
         scrollbarWidth: 'none',
         '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
       {Array.from({ length: 20 }, (_, i) => {
         const isActive = i === activeTab;
-        const dot = dotColor(i);
+        const holeIdx = tabToHoleIdx(i);
+        const dot =
+          holeIdx !== null ? dotColorFor(holeIndicators[holeIdx] ?? 'empty') : undefined;
         const isSummary = i === 9 || i === 19;
 
         return (
@@ -101,7 +125,6 @@ export default function HoleFooterNav({
             }}
           >
             {tabLabel(i)}
-            {/* Small dot indicator for scored holes */}
             {dot && !isActive && (
               <Box
                 sx={{

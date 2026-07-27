@@ -63,4 +63,98 @@ export class ScoreController {
       res.status(500).json({ error: 'Failed to delete score', details: (error as Error).message });
     }
   }
+
+  static getRound(req: Request, res: Response): void {
+    try {
+      const tournamentId = (req.query.tournamentId as string | undefined) ?? '';
+      const eventId = (req.query.eventId as string | undefined) ?? '';
+      const playerId = (req.query.playerId as string | undefined) ?? '';
+
+      if (!tournamentId || !eventId || !playerId) {
+        res.status(400).json({ error: 'tournamentId, eventId, and playerId query params are required' });
+        return;
+      }
+
+      const round = scoreService.getRound(tournamentId, eventId, playerId);
+      res.json(round);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get round', details: (error as Error).message });
+    }
+  }
+
+  static upsertHole(req: AuthRequest, res: Response): void {
+    try {
+      const { tournamentId, eventId, playerId, holeNumber, strokes } = req.body as {
+        tournamentId?: string;
+        eventId?: string;
+        playerId?: string;
+        holeNumber?: number;
+        strokes?: number;
+      };
+
+      if (
+        !tournamentId ||
+        !eventId ||
+        !playerId ||
+        typeof holeNumber !== 'number' ||
+        typeof strokes !== 'number'
+      ) {
+        res.status(400).json({
+          error: 'tournamentId, eventId, playerId, numeric holeNumber, and numeric strokes are required',
+        });
+        return;
+      }
+
+      if (holeNumber < 1 || holeNumber > 18) {
+        res.status(400).json({ error: 'holeNumber must be between 1 and 18' });
+        return;
+      }
+
+      if (strokes < 1 || strokes > 20 || !Number.isInteger(strokes)) {
+        res.status(400).json({ error: 'strokes must be a positive integer no greater than 20' });
+        return;
+      }
+
+      const createdBy = req.user?.id;
+      if (!createdBy) {
+        res.status(401).json({ error: 'Unauthorized' });
+        return;
+      }
+
+      const round = scoreService.upsertHole(
+        tournamentId,
+        eventId,
+        playerId,
+        holeNumber,
+        strokes,
+        createdBy
+      );
+      res.json(round);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to upsert hole score', details: (error as Error).message });
+    }
+  }
+
+  static deleteHole(req: AuthRequest, res: Response): void {
+    try {
+      const { tournamentId, eventId, playerId, holeNumber } = req.body as {
+        tournamentId?: string;
+        eventId?: string;
+        playerId?: string;
+        holeNumber?: number;
+      };
+
+      if (!tournamentId || !eventId || !playerId || typeof holeNumber !== 'number') {
+        res.status(400).json({
+          error: 'tournamentId, eventId, playerId, and numeric holeNumber are required',
+        });
+        return;
+      }
+
+      const round = scoreService.deleteHole(tournamentId, eventId, playerId, holeNumber);
+      res.json(round);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to delete hole score', details: (error as Error).message });
+    }
+  }
 }

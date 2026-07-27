@@ -16,6 +16,19 @@ export class TournamentController {
     }
   }
 
+  static getActive(_req: Request, res: Response): void {
+    try {
+      const { tournament, events } = tournamentService.getActiveTournament();
+      if (!tournament) {
+        res.status(404).json({ error: 'No active tournament' });
+        return;
+      }
+      res.json({ tournament, events });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get active tournament', details: (error as Error).message });
+    }
+  }
+
   static getById(req: Request, res: Response): void {
     try {
       const { id } = req.params;
@@ -46,6 +59,7 @@ export class TournamentController {
           order: number;
           coursePar: number;
           status?: EventStatus;
+          holePars?: number[];
         }>;
       };
 
@@ -67,6 +81,7 @@ export class TournamentController {
               order: Number(event.order),
               coursePar: Number(event.coursePar),
               status: event.status ?? 'pending',
+              holePars: Array.isArray(event.holePars) ? event.holePars.map(Number) : [],
             }))
           : [],
       });

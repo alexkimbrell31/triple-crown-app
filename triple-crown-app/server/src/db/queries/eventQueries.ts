@@ -23,16 +23,18 @@ export class EventQueries {
     name: string,
     order: number,
     coursePar: number,
-    status: EventStatus = 'pending'
+    status: EventStatus = 'pending',
+    holePars: number[] = []
   ): Event {
     const db = getDatabase();
     const id = globalThis.crypto.randomUUID();
     const now = new Date().toISOString();
+    const holeParsJson = JSON.stringify(holePars);
 
     db.prepare(`
-      INSERT INTO events (id, tournament_id, type, name, order_num, status, course_par, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, tournamentId, type, name, order, status, coursePar, now);
+      INSERT INTO events (id, tournament_id, type, name, order_num, status, course_par, hole_pars, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, tournamentId, type, name, order, status, coursePar, holeParsJson, now);
 
     return {
       id,
@@ -42,6 +44,7 @@ export class EventQueries {
       order,
       status,
       coursePar,
+      holePars,
       createdAt: new Date(now),
     };
   }
@@ -61,7 +64,21 @@ export class EventQueries {
       order: row.order_num,
       status: row.status,
       coursePar: row.course_par,
+      holePars: parseHolePars(row.hole_pars),
       createdAt: new Date(row.created_at),
     };
   }
+}
+
+function parseHolePars(raw: unknown): number[] {
+  if (typeof raw !== 'string' || raw.length === 0) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every(v => typeof v === 'number')) {
+      return parsed;
+    }
+  } catch {
+    // fall through
+  }
+  return [];
 }

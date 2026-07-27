@@ -7,6 +7,7 @@ interface CreateTournamentEventInput {
   order: number;
   coursePar: number;
   status?: EventStatus;
+  holePars?: number[];
 }
 
 export class TournamentService {
@@ -16,6 +17,14 @@ export class TournamentService {
     }
 
     return TournamentQueries.getAllTournaments();
+  }
+
+  getActiveTournament(): { tournament: Tournament | null; events: Event[] } {
+    const all = TournamentQueries.getAllTournaments();
+    const active = all.find(t => t.status === 'active') ?? all[0] ?? null;
+    if (!active) return { tournament: null, events: [] };
+    const events = EventQueries.getEventsByTournament(active.id);
+    return { tournament: active, events };
   }
 
   getTournamentWithEvents(id: string): { tournament?: Tournament; events: Event[] } {
@@ -52,7 +61,8 @@ export class TournamentService {
             event.name,
             event.order,
             event.coursePar,
-            event.status ?? 'pending'
+            event.status ?? 'pending',
+            event.holePars ?? []
           )
         )
       : [];

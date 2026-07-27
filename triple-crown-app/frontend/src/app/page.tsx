@@ -10,14 +10,11 @@ import {
   Typography,
   Card,
   CardContent,
-  Button,
   AppBar,
   Toolbar,
-  Chip,
   CircularProgress,
   Stack,
 } from '@mui/material';
-import LogoutIcon from '@mui/icons-material/Logout';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import ScoreboardIcon from '@mui/icons-material/Scoreboard';
 import LeaderboardIcon from '@mui/icons-material/Leaderboard';
@@ -27,6 +24,7 @@ import ExploreIcon from '@mui/icons-material/Explore';
 import TuneIcon from '@mui/icons-material/Tune';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import UserAccountMenu from '@/components/UserAccountMenu';
 
 interface NavItem {
   title: string;
@@ -130,21 +128,7 @@ export default function Home() {
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             🏆 Triple Crown
           </Typography>
-          {user && (
-            <Chip
-              label={user.name}
-              variant="outlined"
-              sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)', mr: 2 }}
-            />
-          )}
-          <Button
-            color="inherit"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-            size="small"
-          >
-            Sign Out
-          </Button>
+          {user && <UserAccountMenu userName={user.name} onSignOut={handleLogout} />}
         </Toolbar>
       </AppBar>
 

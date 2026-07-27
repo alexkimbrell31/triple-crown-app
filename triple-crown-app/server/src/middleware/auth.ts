@@ -39,6 +39,34 @@ export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunct
   });
 }
 
+/**
+ * Authorizes the request if the caller is an admin OR the caller's user id matches the
+ * `playerId` supplied on the request (checked in body first, then query, then params).
+ */
+export function selfOrAdminMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  authMiddleware(req, res, () => {
+    const role = req.user?.role;
+    if (role === 'admin' || role === 'superadmin') {
+      return next();
+    }
+
+    const targetPlayerId =
+      (req.body as { playerId?: string } | undefined)?.playerId ??
+      (req.query.playerId as string | undefined) ??
+      req.params.playerId;
+
+    if (!targetPlayerId) {
+      return res.status(400).json({ error: 'playerId is required' });
+    }
+
+    if (req.user?.id !== targetPlayerId) {
+      return res.status(403).json({ error: 'Forbidden: can only modify your own scores' });
+    }
+
+    next();
+  });
+}
+
 export function errorHandler(err: any, req: Request, res: Response, next: NextFunction) {
   console.error('Error:', err);
   void next;

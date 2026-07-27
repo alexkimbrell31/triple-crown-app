@@ -32,7 +32,17 @@ export interface Event {
   order: number;
   status: EventStatus;
   coursePar: number;
+  holePars: number[];
   createdAt: Date;
+}
+
+export interface HoleScore {
+  id: string;
+  scoreId: string;
+  holeNumber: number;
+  strokes: number;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Score {
@@ -44,6 +54,7 @@ export interface Score {
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;
+  holes?: HoleScore[];
 }
 
 export interface JwtPayload {

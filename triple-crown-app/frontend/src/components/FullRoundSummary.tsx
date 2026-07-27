@@ -2,33 +2,35 @@
 
 import {
   Box,
-  Typography,
+  Paper,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
+  Typography,
 } from '@mui/material';
 
 interface FullRoundSummaryProps {
   pars: number[];
-  scores: (number | null)[];
+  players: { id: string; name: string }[];
+  scoresByPlayer: Record<string, (number | null)[]>;
 }
 
 const CELL_SIZE = 22;
+const NAME_COL_WIDTH = 84;
 
 function underParColor(diff: number): string {
-  if (diff >= 3) return '#81c784'; // 3+ under (e.g. double eagle)
-  if (diff === 2) return '#a5d6a7'; // 2 under (eagle)
-  return '#c8e6c9';                // 1 under (birdie)
+  if (diff >= 3) return '#81c784';
+  if (diff === 2) return '#a5d6a7';
+  return '#c8e6c9';
 }
 
 function overParColor(diff: number): string {
-  if (diff >= 3) return '#ef9a9a'; // 3+ over (triple bogey+)
-  if (diff === 2) return '#f5b7b7'; // 2 over (double bogey)
-  return '#ffcdd2';                // 1 over (bogey)
+  if (diff >= 3) return '#ef9a9a';
+  if (diff === 2) return '#f5b7b7';
+  return '#ffcdd2';
 }
 
 function scoreCellSx(score: number | null, par: number) {
@@ -54,17 +56,19 @@ function scoreCellSx(score: number | null, par: number) {
 function NineHoleTable({
   label,
   pars,
-  scores,
+  players,
+  scoresByPlayer,
   startHole,
 }: {
   label: string;
   pars: number[];
-  scores: (number | null)[];
+  players: { id: string; name: string }[];
+  scoresByPlayer: Record<string, (number | null)[]>;
   startHole: number;
 }) {
   const totalPar = pars.reduce((a, b) => a + b, 0);
-  const totalScore = scores.reduce((sum: number, s) => sum + (s ?? 0), 0);
-  const allEntered = scores.every((s) => s !== null);
+  const sliceStart = startHole - 1;
+  const sliceEnd = sliceStart + pars.length;
 
   return (
     <Box sx={{ mb: 3 }}>
@@ -75,7 +79,9 @@ function NineHoleTable({
         <Table size="small" sx={{ tableLayout: 'fixed' }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'grey.100' }}>
-              <TableCell sx={{ fontWeight: 700, fontSize: 10, px: 0.5, width: 32 }}>Hole</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: 10, px: 0.5, width: NAME_COL_WIDTH }}>
+                Player
+              </TableCell>
               {pars.map((_, i) => (
                 <TableCell key={i} align="center" sx={{ fontWeight: 700, fontSize: 10, px: 0 }}>
                   {startHole + i}
@@ -101,26 +107,52 @@ function NineHoleTable({
                 {totalPar}
               </TableCell>
             </TableRow>
-            {/* Score row */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600, fontSize: 10, px: 0.5 }}>Score</TableCell>
-              {scores.map((s, i) => (
-                <TableCell key={i} align="center" sx={{ px: 0 }}>
-                  <Box sx={scoreCellSx(s, pars[i])}>
-                    <Typography
-                      variant="body2"
-                      fontWeight={600}
-                      sx={{ color: 'black', fontSize: 10, lineHeight: 1 }}
-                    >
-                      {s !== null ? s : '-'}
-                    </Typography>
-                  </Box>
-                </TableCell>
-              ))}
-              <TableCell align="center" sx={{ fontWeight: 700, fontSize: 10, px: 0.5 }}>
-                {allEntered ? totalScore : '-'}
-              </TableCell>
-            </TableRow>
+
+            {/* One row per player */}
+            {players.map(p => {
+              const allScores = scoresByPlayer[p.id] ?? [];
+              const nineScores = allScores.slice(sliceStart, sliceEnd);
+              const totalScore = nineScores.reduce((sum: number, s) => sum + (s ?? 0), 0);
+              const allEntered = nineScores.length === pars.length && nineScores.every(s => s !== null);
+
+              return (
+                <TableRow key={p.id}>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: 10,
+                      px: 0.5,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: NAME_COL_WIDTH,
+                    }}
+                    title={p.name}
+                  >
+                    {p.name}
+                  </TableCell>
+                  {pars.map((par, i) => {
+                    const s = nineScores[i] ?? null;
+                    return (
+                      <TableCell key={i} align="center" sx={{ px: 0 }}>
+                        <Box sx={scoreCellSx(s, par)}>
+                          <Typography
+                            variant="body2"
+                            fontWeight={600}
+                            sx={{ color: 'black', fontSize: 10, lineHeight: 1 }}
+                          >
+                            {s !== null ? s : '-'}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                    );
+                  })}
+                  <TableCell align="center" sx={{ fontWeight: 700, fontSize: 10, px: 0.5 }}>
+                    {allEntered ? totalScore : '-'}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>
@@ -128,15 +160,13 @@ function NineHoleTable({
   );
 }
 
-export default function FullRoundSummary({ pars, scores }: FullRoundSummaryProps) {
+export default function FullRoundSummary({
+  pars,
+  players,
+  scoresByPlayer,
+}: FullRoundSummaryProps) {
   const frontPars = pars.slice(0, 9);
   const backPars = pars.slice(9, 18);
-  const frontScores = scores.slice(0, 9);
-  const backScores = scores.slice(9, 18);
-
-  const totalPar = pars.reduce((a, b) => a + b, 0);
-  const totalScore = scores.reduce((sum: number, s) => sum + (s ?? 0), 0);
-  const allEntered = scores.every((s) => s !== null);
 
   return (
     <Box sx={{ px: 1, py: 3 }}>
@@ -144,26 +174,20 @@ export default function FullRoundSummary({ pars, scores }: FullRoundSummaryProps
         Full Round Scorecard
       </Typography>
 
-      <NineHoleTable label="Front Nine" pars={frontPars} scores={frontScores} startHole={1} />
-      <NineHoleTable label="Back Nine" pars={backPars} scores={backScores} startHole={10} />
-
-      {/* Grand total */}
-      <TableContainer component={Paper} elevation={2}>
-        <Table size="small">
-          <TableBody>
-            <TableRow sx={{ bgcolor: 'grey.50' }}>
-              <TableCell sx={{ fontWeight: 700, fontSize: 13 }}>Total</TableCell>
-              <TableCell align="center" sx={{ fontSize: 13 }}>
-                Par {totalPar}
-              </TableCell>
-              <TableCell align="center" sx={{ fontWeight: 700, fontSize: 13 }}>
-                {allEntered ? totalScore : '-'}
-              </TableCell>
-
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <NineHoleTable
+        label="Front Nine"
+        pars={frontPars}
+        players={players}
+        scoresByPlayer={scoresByPlayer}
+        startHole={1}
+      />
+      <NineHoleTable
+        label="Back Nine"
+        pars={backPars}
+        players={players}
+        scoresByPlayer={scoresByPlayer}
+        startHole={10}
+      />
     </Box>
   );
 }

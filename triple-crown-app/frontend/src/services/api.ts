@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { AuthResponse, Leaderboard, PlayerOdds, Score, Tournament } from '@/types';
+import { AuthResponse, Event, Leaderboard, PlayerOdds, Round, Score, Tournament, User } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
@@ -18,6 +18,7 @@ class ApiClient {
     this.client = axios.create({
       baseURL: API_BASE_URL,
       withCredentials: true,
+      timeout: 8000,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -119,7 +120,12 @@ class ApiClient {
     return response.data;
   }
 
-  async getTournament(id: string): Promise<Tournament> {
+  async getActiveTournament(): Promise<{ tournament: Tournament; events: Event[] }> {
+    const response = await this.client.get('/tournaments/active');
+    return response.data;
+  }
+
+  async getTournament(id: string): Promise<{ tournament: Tournament; events: Event[] }> {
     const response = await this.client.get(`/tournaments/${id}`);
     return response.data;
   }
@@ -134,19 +140,61 @@ class ApiClient {
     return response.data;
   }
 
-  // Score endpoints
-  async submitScore(data: Omit<Score, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>) {
-    const response = await this.client.post('/scores', data);
+  // Event endpoints
+  async getEvents(tournamentId: string): Promise<{ events: Event[] }> {
+    const response = await this.client.get(`/events/tournament/${tournamentId}`);
     return response.data;
   }
 
-  async getScores(tournamentId: string) {
-    const response = await this.client.get(`/tournaments/${tournamentId}/scores`);
+  // Score endpoints
+  async upsertScore(data: Pick<Score, 'tournamentId' | 'eventId' | 'playerId' | 'score'>) {
+    const response = await this.client.put('/scores', data);
+    return response.data;
+  }
+
+  async getScoresByTournament(tournamentId: string): Promise<{ scores: Score[] }> {
+    const response = await this.client.get(`/scores/tournament/${tournamentId}`);
+    return response.data;
+  }
+
+  async getScoresByEvent(eventId: string): Promise<{ scores: Score[] }> {
+    const response = await this.client.get(`/scores/event/${eventId}`);
     return response.data;
   }
 
   async deleteScore(scoreId: string) {
     const response = await this.client.delete(`/scores/${scoreId}`);
+    return response.data;
+  }
+
+  // Hole-score endpoints
+  async getRound(params: {
+    tournamentId: string;
+    eventId: string;
+    playerId: string;
+  }): Promise<Round> {
+    const response = await this.client.get('/scores/round', { params });
+    return response.data;
+  }
+
+  async upsertHoleScore(data: {
+    tournamentId: string;
+    eventId: string;
+    playerId: string;
+    holeNumber: number;
+    strokes: number;
+  }): Promise<Round> {
+    const response = await this.client.put('/scores/hole', data);
+    return response.data;
+  }
+
+  async deleteHoleScore(data: {
+    tournamentId: string;
+    eventId: string;
+    playerId: string;
+    holeNumber: number;
+  }): Promise<Round> {
+    const response = await this.client.delete('/scores/hole', { data });
     return response.data;
   }
 
@@ -190,6 +238,11 @@ class ApiClient {
   async getUsers() {
     const response = await this.client.get('/users');
     return response.data;
+  }
+
+  async listUsers(): Promise<User[]> {
+    const response = await this.client.get<{ users: User[] }>('/users');
+    return response.data.users;
   }
 
   async updateUser(userId: string, data: any) {

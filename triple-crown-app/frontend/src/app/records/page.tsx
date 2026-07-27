@@ -10,12 +10,11 @@ import {
   Button,
   AppBar,
   Toolbar,
-  Chip,
   CircularProgress,
 } from '@mui/material';
-import LogoutIcon from '@mui/icons-material/Logout';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import UserAccountMenu from '@/components/UserAccountMenu';
 
 export default function RecordsPage() {
   const router = useRouter();
@@ -57,21 +56,7 @@ export default function RecordsPage() {
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Record Book
           </Typography>
-          {user && (
-            <Chip
-              label={user.name}
-              variant="outlined"
-              sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)', mr: 2 }}
-            />
-          )}
-          <Button
-            color="inherit"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-            size="small"
-          >
-            Sign Out
-          </Button>
+          {user && <UserAccountMenu userName={user.name} onSignOut={handleLogout} />}
         </Toolbar>
       </AppBar>
 

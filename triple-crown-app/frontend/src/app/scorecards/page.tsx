@@ -13,15 +13,14 @@ import {
   Button,
   AppBar,
   Toolbar,
-  Chip,
   CircularProgress,
   Stack,
 } from '@mui/material';
-import LogoutIcon from '@mui/icons-material/Logout';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import GolfCourseIcon from '@mui/icons-material/GolfCourse';
 import SportsIcon from '@mui/icons-material/Sports';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import UserAccountMenu from '@/components/UserAccountMenu';
 
 interface SportItem {
   title: string;
@@ -36,21 +35,21 @@ const sportItems: SportItem[] = [
     title: 'Golf',
     subtitle: '18 holes - Par 72',
     icon: <GolfCourseIcon fontSize="large" />,
-    route: '/scorecards/golf',
+    route: '/scorecards/golf/players',
     color: '#2e7d32',
   },
   {
     title: 'Disc Golf',
     subtitle: '18 holes - Par 58',
     icon: <SportsIcon fontSize="large" />,
-    route: '/scorecards/disc-golf',
+    route: '/scorecards/disc-golf/players',
     color: '#1565c0',
   },
   {
     title: 'Putt Putt',
     subtitle: '18 holes - Par 36',
     icon: <GolfCourseIcon fontSize="large" />,
-    route: '/scorecards/putt-putt',
+    route: '/scorecards/putt-putt/players',
     color: '#7b1fa2',
   },
 ];
@@ -95,21 +94,7 @@ export default function ScorecardsPage() {
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Scorecards
           </Typography>
-          {user && (
-            <Chip
-              label={user.name}
-              variant="outlined"
-              sx={{ color: 'white', borderColor: 'rgba(255,255,255,0.5)', mr: 2 }}
-            />
-          )}
-          <Button
-            color="inherit"
-            startIcon={<LogoutIcon />}
-            onClick={handleLogout}
-            size="small"
-          >
-            Sign Out
-          </Button>
+          {user && <UserAccountMenu userName={user.name} onSignOut={handleLogout} />}
         </Toolbar>
       </AppBar>
 

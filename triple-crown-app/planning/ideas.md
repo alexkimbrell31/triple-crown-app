@@ -7,4 +7,8 @@
 - Leaderboard should show a list of current scores (for all three sports) for players as well as their image and their name.
 - 3 roles for users: Super Admin (me), Admin (team captains - who is keeping score), player (participants of the triple crown)
 - Abillity for Super Admin to set the number of holes for each sport which creates a custom scorecard (will be the same but just determines how many columns (holes) appear for each event)
+- Group scorecard mode: team captains/admins can enter scores for multiple players at once from one grid and submit in a single action
+- "Watch group" view: pick 2-N players and show their Triple Crown scorecards side-by-side for live comparison
+- Team points rail on standings page: show current points and projected points if current scores hold (e.g., Team Sam 3 -> 5)
+- Scenario simulator for team points: quick what-if controls to test how one or two score changes affect projected points
 

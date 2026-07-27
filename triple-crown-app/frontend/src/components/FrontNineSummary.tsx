@@ -1,24 +1,36 @@
 'use client';
 
-import { Box, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
+import {
+  Box,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Typography,
+} from '@mui/material';
 
 interface FrontNineSummaryProps {
-  pars: number[];                 // full 18-hole par array
-  scores: (number | null)[];      // full 18-hole score array
+  pars: number[];                                          // full 18-hole par array
+  players: { id: string; name: string }[];                 // ordered players
+  scoresByPlayer: Record<string, (number | null)[]>;       // scores keyed by playerId
 }
 
 const CELL_SIZE = 24;
+const NAME_COL_WIDTH = 84;
 
 function underParColor(diff: number): string {
-  if (diff >= 3) return '#81c784'; // 3+ under (e.g. double eagle)
-  if (diff === 2) return '#a5d6a7'; // 2 under (eagle)
-  return '#c8e6c9';                // 1 under (birdie)
+  if (diff >= 3) return '#81c784';
+  if (diff === 2) return '#a5d6a7';
+  return '#c8e6c9';
 }
 
 function overParColor(diff: number): string {
-  if (diff >= 3) return '#ef9a9a'; // 3+ over (triple bogey+)
-  if (diff === 2) return '#f5b7b7'; // 2 over (double bogey)
-  return '#ffcdd2';                // 1 over (bogey)
+  if (diff >= 3) return '#ef9a9a';
+  if (diff === 2) return '#f5b7b7';
+  return '#ffcdd2';
 }
 
 function scoreCellSx(score: number | null, par: number) {
@@ -41,12 +53,13 @@ function scoreCellSx(score: number | null, par: number) {
   return base;
 }
 
-export default function FrontNineSummary({ pars, scores }: FrontNineSummaryProps) {
+export default function FrontNineSummary({
+  pars,
+  players,
+  scoresByPlayer,
+}: FrontNineSummaryProps) {
   const frontPars = pars.slice(0, 9);
-  const frontScores = scores.slice(0, 9);
   const totalPar = frontPars.reduce((a, b) => a + b, 0);
-  const totalScore = frontScores.reduce((sum: number, s) => sum + (s ?? 0), 0);
-  const allEntered = frontScores.every((s) => s !== null);
 
   return (
     <Box sx={{ px: 1, py: 3 }}>
@@ -58,7 +71,9 @@ export default function FrontNineSummary({ pars, scores }: FrontNineSummaryProps
         <Table size="small" sx={{ tableLayout: 'fixed' }}>
           <TableHead>
             <TableRow sx={{ bgcolor: 'grey.100' }}>
-              <TableCell sx={{ fontWeight: 700, fontSize: 11, px: 0.5, width: 36 }}>Hole</TableCell>
+              <TableCell sx={{ fontWeight: 700, fontSize: 11, px: 0.5, width: NAME_COL_WIDTH }}>
+                Player
+              </TableCell>
               {frontPars.map((_, i) => (
                 <TableCell key={i} align="center" sx={{ fontWeight: 700, fontSize: 11, px: 0 }}>
                   {i + 1}
@@ -85,31 +100,54 @@ export default function FrontNineSummary({ pars, scores }: FrontNineSummaryProps
               </TableCell>
             </TableRow>
 
-            {/* Score row */}
-            <TableRow>
-              <TableCell sx={{ fontWeight: 600, fontSize: 11, px: 0.5 }}>Score</TableCell>
-              {frontScores.map((s, i) => (
-                <TableCell key={i} align="center" sx={{ px: 0 }}>
-                  <Box sx={scoreCellSx(s, frontPars[i])}>
-                    <Typography
-                      variant="body2"
-                      fontWeight={600}
-                      sx={{ color: 'black', fontSize: 11, lineHeight: 1 }}
-                    >
-                      {s !== null ? s : '-'}
-                    </Typography>
-                  </Box>
-                </TableCell>
-              ))}
-              <TableCell align="center" sx={{ fontWeight: 700, fontSize: 11, px: 0.5 }}>
-                {allEntered ? totalScore : '-'}
-              </TableCell>
-            </TableRow>
+            {/* One row per player */}
+            {players.map(p => {
+              const pScores = scoresByPlayer[p.id] ?? [];
+              const frontScores = pScores.slice(0, 9);
+              const totalScore = frontScores.reduce((sum: number, s) => sum + (s ?? 0), 0);
+              const allEntered = frontScores.length === 9 && frontScores.every(s => s !== null);
+
+              return (
+                <TableRow key={p.id}>
+                  <TableCell
+                    sx={{
+                      fontWeight: 600,
+                      fontSize: 11,
+                      px: 0.5,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: NAME_COL_WIDTH,
+                    }}
+                    title={p.name}
+                  >
+                    {p.name}
+                  </TableCell>
+                  {frontPars.map((par, i) => {
+                    const s = frontScores[i] ?? null;
+                    return (
+                      <TableCell key={i} align="center" sx={{ px: 0 }}>
+                        <Box sx={scoreCellSx(s, par)}>
+                          <Typography
+                            variant="body2"
+                            fontWeight={600}
+                            sx={{ color: 'black', fontSize: 11, lineHeight: 1 }}
+                          >
+                            {s !== null ? s : '-'}
+                          </Typography>
+                        </Box>
+                      </TableCell>
+                    );
+                  })}
+                  <TableCell align="center" sx={{ fontWeight: 700, fontSize: 11, px: 0.5 }}>
+                    {allEntered ? totalScore : '-'}
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>
-
-
     </Box>
   );
 }

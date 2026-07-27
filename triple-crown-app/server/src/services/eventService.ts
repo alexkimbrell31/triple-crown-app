@@ -16,9 +16,10 @@ export class EventService {
     name: string,
     order: number,
     coursePar: number,
-    status: EventStatus = 'pending'
+    status: EventStatus = 'pending',
+    holePars: number[] = []
   ): Event {
-    return EventQueries.createEvent(tournamentId, type, name, order, coursePar, status);
+    return EventQueries.createEvent(tournamentId, type, name, order, coursePar, status, holePars);
   }
 
   updateEventStatus(id: string, status: EventStatus): Event | undefined {

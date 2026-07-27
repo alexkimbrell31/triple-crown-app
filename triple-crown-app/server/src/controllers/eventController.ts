@@ -31,12 +31,13 @@ export class EventController {
   static create(req: Request, res: Response): void {
     try {
       const { tournamentId } = req.params;
-      const { type, name, order, coursePar, status } = req.body as {
+      const { type, name, order, coursePar, status, holePars } = req.body as {
         type?: EventType;
         name?: string;
         order?: number;
         coursePar?: number;
         status?: EventStatus;
+        holePars?: number[];
       };
 
       if (!type || !name || typeof order !== 'number' || typeof coursePar !== 'number') {
@@ -50,7 +51,8 @@ export class EventController {
         name,
         order,
         coursePar,
-        status ?? 'pending'
+        status ?? 'pending',
+        Array.isArray(holePars) ? holePars.map(Number) : []
       );
 
       res.status(201).json({ event });

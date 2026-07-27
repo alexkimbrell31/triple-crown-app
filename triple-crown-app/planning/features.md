@@ -59,6 +59,38 @@
   - Optional: notes/comments
   - Validation: Ensure score is valid number
 
+#### Group Score Entry (Team Admin)
+- **Role**: Admin (team captain)
+- **Goal**: Let one admin enter scores for multiple players from a single scorecard screen
+- **Features**:
+  - Select tournament → event → team
+  - Multi-player grid entry (rows = players, columns = holes or event score)
+  - Fast keyboard flow (tab/enter across cells)
+  - Save as draft or submit final
+  - Validation highlights missing/invalid cells before submit
+  - Show "last updated by" and timestamp per player row
+
+#### Group Score Submission
+- **Endpoint**: `POST /api/scores/group`
+- **Request Body**:
+  ```json
+  {
+    "tournamentId": "uuid",
+    "eventId": "uuid",
+    "teamId": "uuid",
+    "enteredByAdminId": "uuid",
+    "scores": [
+      {
+        "playerId": "uuid",
+        "score": 72,
+        "holeScores": [4, 5, 3, 4]
+      }
+    ],
+    "timestamp": "ISO8601"
+  }
+  ```
+- **Response**: Confirmation with updated player and team standings
+
 #### Score Submission
 - **Endpoint**: `POST /api/scores`
 - **Request Body**: 
@@ -87,8 +119,23 @@
   - After each score submission
   - During admin score edits
   - Per-event and overall standings
+  - Team points and projected points
 
 ### 4. Leaderboards & Results
+
+#### Multi-Player Scorecard View (Triple Crown)
+- **Frontend Views**:
+  - Side-by-side scorecards for selected players
+  - Split view by event (disc golf, golf, putt putt)
+  - Sticky summary row for total strokes and event rank
+  - Toggle between "hole-by-hole" and "totals only"
+- **Filters/Controls**:
+  - Select players (2-N)
+  - Filter by team
+  - Sort by current rank or team
+- **Use Cases**:
+  - Captains comparing teammates live
+  - Spectators tracking head-to-head groups
 
 #### Per-Event Leaderboard
 - **Endpoint**: `GET /api/tournaments/:tourId/leaderboard?event=disc-golf`
@@ -103,6 +150,20 @@
   - Combined score across all 3 events
   - Rank, Player Name, Total Score
   - Individual event scores visible on hover/expansion
+
+#### Team Points Standings (Live + Projection)
+- **Endpoints**:
+  - `GET /api/tournaments/:tourId/team-standings`
+  - `GET /api/tournaments/:tourId/team-standings/projection`
+- **Display**:
+  - Team name, current points, projected points if current scores hold
+  - Example: Team Sam = 3 current points, 5 projected points
+  - Delta indicator: `+2` or `-1` vs current
+  - "Scenarios" panel showing what score changes would move points
+- **Rules**:
+  - Define point allocation per event placement (configurable)
+  - Recalculate instantly when scores update
+  - Projection clearly labeled as unofficial
 
 #### Historical Results
 - **Endpoint**: `GET /api/tournaments`
@@ -133,6 +194,7 @@
   - Manage events
   - Set tournament status
   - View statistics
+  - Configure team point rules and tiebreakers
 
 #### User Management
 - **Features**:
