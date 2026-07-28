@@ -114,9 +114,7 @@ export default function PlayerPicker({ sport }: PlayerPickerProps) {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.push('/scorecards')}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             {SPORT_LABEL[sport] ?? 'Scorecard'}
           </Typography>

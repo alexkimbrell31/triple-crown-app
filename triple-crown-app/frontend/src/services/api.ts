@@ -199,12 +199,14 @@ class ApiClient {
   }
 
   // Leaderboard endpoints
-  async getLeaderboard(tournamentId: string, eventType?: string): Promise<Leaderboard> {
-    let url = `/tournaments/${tournamentId}/leaderboard`;
-    if (eventType) {
-      url += `?event=${eventType}`;
-    }
-    const response = await this.client.get(url);
+  async getLeaderboard(
+    tournamentId: string,
+    event?: 'disc-golf' | 'golf' | 'putt-putt'
+  ): Promise<Leaderboard> {
+    const response = await this.client.get<Leaderboard>(
+      `/tournaments/${tournamentId}/leaderboard`,
+      { params: event ? { event } : undefined }
+    );
     return response.data;
   }
 

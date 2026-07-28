@@ -88,9 +88,7 @@ export default function ScorecardsPage() {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.push('/')}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Scorecards
           </Typography>

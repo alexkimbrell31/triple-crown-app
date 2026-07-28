@@ -50,9 +50,7 @@ export default function PreferencesPage() {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.back()}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Preferences
           </Typography>

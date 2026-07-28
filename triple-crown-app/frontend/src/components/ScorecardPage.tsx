@@ -94,9 +94,7 @@ export default function ScorecardPage({ sport }: ScorecardPageProps) {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.push(`/scorecards/${sport}/players`)}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             {SPORT_LABEL[sport] ?? 'Scorecard'}
           </Typography>

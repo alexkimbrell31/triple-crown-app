@@ -64,9 +64,20 @@ export interface PlayerRoundState {
 }
 
 export interface Leaderboard {
+  tournamentId: string;
   eventType: 'overall' | 'disc-golf' | 'golf' | 'putt-putt';
+  /** Present only when `eventType` is a specific event (not `overall`). */
+  eventId?: string;
   timestamp: string;
   standings: LeaderboardEntry[];
+}
+
+export interface LeaderboardEventBreakdown {
+  eventId: string;
+  eventType: 'disc-golf' | 'golf' | 'putt-putt';
+  score: number;
+  holesPlayed: number;
+  toPar: number;
 }
 
 export interface LeaderboardEntry {
@@ -74,7 +85,10 @@ export interface LeaderboardEntry {
   playerId: string;
   playerName: string;
   score: number;
-  eventScores?: number[];
+  toPar: number;
+  holesPlayed: number;
+  /** Present only on the overall leaderboard: one entry per tournament event in `Event.order`. */
+  eventScores?: LeaderboardEventBreakdown[];
 }
 
 export interface PlayerOdds {

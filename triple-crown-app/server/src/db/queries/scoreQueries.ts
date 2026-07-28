@@ -1,6 +1,25 @@
 import { getDatabase } from '@/db';
 import { HoleScoreQueries } from '@/db/queries/holeScoreQueries';
-import { Score } from '@/types';
+import { EventType, Score } from '@/types';
+
+export interface EventLeaderboardRow {
+  playerId: string;
+  playerName: string;
+  score: number;
+  holesPlayed: number;
+}
+
+export interface TournamentAggregateRow {
+  playerId: string;
+  playerName: string;
+  eventId: string;
+  eventType: EventType;
+  eventOrder: number;
+  eventName: string;
+  holeParsJson: string;
+  score: number;
+  holesPlayed: number;
+}
 
 export class ScoreQueries {
   static getScoreById(id: string): Score | undefined {
@@ -109,6 +128,62 @@ export class ScoreQueries {
     const db = getDatabase();
     const result = db.prepare('DELETE FROM scores WHERE id = ?').run(id);
     return result.changes > 0;
+  }
+
+  /**
+   * Returns one row per player who has a score row for the given event, excluding players
+   * with no holes played AND a total score of 0 (unstarted).
+   */
+  static getEventLeaderboardRows(tournamentId: string, eventId: string): EventLeaderboardRow[] {
+    const db = getDatabase();
+    const rows = db
+      .prepare(
+        `
+        SELECT
+          s.player_id  AS playerId,
+          u.name       AS playerName,
+          s.score      AS score,
+          (SELECT COUNT(*) FROM hole_scores h WHERE h.score_id = s.id) AS holesPlayed
+        FROM scores s
+        JOIN users u ON u.id = s.player_id
+        WHERE s.tournament_id = ? AND s.event_id = ?
+      `
+      )
+      .all(tournamentId, eventId) as EventLeaderboardRow[];
+
+    return rows.filter(row => !(row.holesPlayed === 0 && row.score === 0));
+  }
+
+  /**
+   * Returns one row per (player, event) across every event in the tournament, joined with
+   * event metadata so the service can compute overall totals and per-event breakdowns
+   * without additional round trips. Excludes (player, event) rows that are entirely
+   * unstarted (0 holes AND score of 0).
+   */
+  static getTournamentAggregateRows(tournamentId: string): TournamentAggregateRow[] {
+    const db = getDatabase();
+    const rows = db
+      .prepare(
+        `
+        SELECT
+          s.player_id   AS playerId,
+          u.name        AS playerName,
+          s.event_id    AS eventId,
+          e.type        AS eventType,
+          e.order_num   AS eventOrder,
+          e.name        AS eventName,
+          e.hole_pars   AS holeParsJson,
+          s.score       AS score,
+          (SELECT COUNT(*) FROM hole_scores h WHERE h.score_id = s.id) AS holesPlayed
+        FROM scores s
+        JOIN users u  ON u.id = s.player_id
+        JOIN events e ON e.id = s.event_id
+        WHERE s.tournament_id = ?
+      `
+      )
+      .all(tournamentId) as TournamentAggregateRow[];
+
+    return rows.filter(row => !(row.holesPlayed === 0 && row.score === 0));
   }
 
   private static mapRow(row: any): Score {

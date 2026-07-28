@@ -4,9 +4,11 @@ import { adminMiddleware, authMiddleware } from '@/middleware/auth';
 
 export const scoreRoutes = Router();
 
-scoreRoutes.get('/round', authMiddleware, ScoreController.getRound);
-scoreRoutes.get('/tournament/:tournamentId', authMiddleware, ScoreController.listByTournament);
-scoreRoutes.get('/event/:eventId', authMiddleware, ScoreController.listByEvent);
+// Public reads (spectator mode).
+scoreRoutes.get('/round', ScoreController.getRound);
+scoreRoutes.get('/tournament/:tournamentId', ScoreController.listByTournament);
+scoreRoutes.get('/event/:eventId', ScoreController.listByEvent);
+
 // Any authenticated user may enter/edit a score for any player. `createdBy` is recorded
 // on each write, providing an audit trail.
 scoreRoutes.put('/hole', authMiddleware, ScoreController.upsertHole);

@@ -50,9 +50,7 @@ export default function CoursesPage() {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.back()}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Find Courses
           </Typography>

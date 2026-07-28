@@ -57,9 +57,7 @@ export default function CorrectionsPage() {
             startIcon={<ArrowBackIcon />}
             onClick={() => router.back()}
             sx={{ mr: 2 }}
-          >
-            Back
-          </Button>
+          />
           <Typography variant="h6" component="div" fontWeight="bold" sx={{ flexGrow: 1 }}>
             Score Corrections
           </Typography>
