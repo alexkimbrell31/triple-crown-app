@@ -11,6 +11,7 @@ import {
 import PeopleIcon from '@mui/icons-material/People';
 import GroupsIcon from '@mui/icons-material/Groups';
 import SportsGolfIcon from '@mui/icons-material/SportsGolf';
+import TerrainIcon from '@mui/icons-material/Terrain';
 import AdminShell from '@/components/AdminShell';
 
 const links = [
@@ -31,6 +32,12 @@ const links = [
     subtitle: 'Set the 2v2 pairings for Golf & Disc Golf and 1v1s for Putt-Putt.',
     href: '/admin/matchups',
     icon: <SportsGolfIcon fontSize="large" />,
+  },
+  {
+    title: 'Courses',
+    subtitle: 'Edit hole pars, yardage, stroke index, and notes for each sport.',
+    href: '/admin/courses',
+    icon: <TerrainIcon fontSize="large" />,
   },
 ];
 

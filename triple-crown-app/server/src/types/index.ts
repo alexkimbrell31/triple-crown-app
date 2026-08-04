@@ -33,6 +33,14 @@ export interface Event {
   status: EventStatus;
   coursePar: number;
   holePars: number[];
+  /** Optional per-hole distance. Length matches `holePars.length` when set. Individual entries may be `null` when not specified. */
+  holeYardages?: (number | null)[];
+  /** Optional 1..N difficulty ranking. Length matches `holePars.length` when set. Individual entries may be `null`. */
+  holeStrokeIndex?: (number | null)[];
+  /** Optional freeform per-hole notes ("dogleg left", "water hazard"). */
+  holeDescriptions?: string[];
+  /** Optional per-hole photo URLs. */
+  holePhotoUrls?: string[];
   createdAt: Date;
 }
 

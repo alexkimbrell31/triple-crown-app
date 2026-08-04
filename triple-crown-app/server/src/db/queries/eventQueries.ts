@@ -55,6 +55,46 @@ export class EventQueries {
     return this.getEventById(id);
   }
 
+  /**
+   * Replace course-level details for an event. `coursePar` is recomputed as the sum of `holePars`.
+   * All per-hole optional arrays are stored as-is (undefined = clear the column).
+   */
+  static updateEventCourse(
+    id: string,
+    data: {
+      name: string;
+      holePars: number[];
+      holeYardages?: (number | null)[];
+      holeStrokeIndex?: (number | null)[];
+      holeDescriptions?: string[];
+      holePhotoUrls?: string[];
+    }
+  ): Event | undefined {
+    const db = getDatabase();
+    const coursePar = data.holePars.reduce((sum, p) => sum + (Number.isFinite(p) ? p : 0), 0);
+    db.prepare(`
+      UPDATE events
+      SET name = ?,
+          course_par = ?,
+          hole_pars = ?,
+          hole_yardages = ?,
+          hole_stroke_index = ?,
+          hole_descriptions = ?,
+          hole_photo_urls = ?
+      WHERE id = ?
+    `).run(
+      data.name,
+      coursePar,
+      JSON.stringify(data.holePars),
+      data.holeYardages ? JSON.stringify(data.holeYardages) : null,
+      data.holeStrokeIndex ? JSON.stringify(data.holeStrokeIndex) : null,
+      data.holeDescriptions ? JSON.stringify(data.holeDescriptions) : null,
+      data.holePhotoUrls ? JSON.stringify(data.holePhotoUrls) : null,
+      id
+    );
+    return this.getEventById(id);
+  }
+
   private static mapRow(row: any): Event {
     return {
       id: row.id,
@@ -64,13 +104,17 @@ export class EventQueries {
       order: row.order_num,
       status: row.status,
       coursePar: row.course_par,
-      holePars: parseHolePars(row.hole_pars),
+      holePars: parseNumberArray(row.hole_pars),
+      holeYardages: parseNullableNumberArray(row.hole_yardages),
+      holeStrokeIndex: parseNullableNumberArray(row.hole_stroke_index),
+      holeDescriptions: parseStringArray(row.hole_descriptions),
+      holePhotoUrls: parseStringArray(row.hole_photo_urls),
       createdAt: new Date(row.created_at),
     };
   }
 }
 
-function parseHolePars(raw: unknown): number[] {
+function parseNumberArray(raw: unknown): number[] {
   if (typeof raw !== 'string' || raw.length === 0) return [];
   try {
     const parsed = JSON.parse(raw);
@@ -81,4 +125,30 @@ function parseHolePars(raw: unknown): number[] {
     // fall through
   }
   return [];
+}
+
+function parseNullableNumberArray(raw: unknown): (number | null)[] | undefined {
+  if (typeof raw !== 'string' || raw.length === 0) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every(v => v === null || typeof v === 'number')) {
+      return parsed;
+    }
+  } catch {
+    // fall through
+  }
+  return undefined;
+}
+
+function parseStringArray(raw: unknown): string[] | undefined {
+  if (typeof raw !== 'string' || raw.length === 0) return undefined;
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every(v => typeof v === 'string')) {
+      return parsed;
+    }
+  } catch {
+    // fall through
+  }
+  return undefined;
 }

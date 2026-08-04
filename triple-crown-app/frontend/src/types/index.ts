@@ -28,6 +28,14 @@ export interface Event {
   status: 'pending' | 'active' | 'completed';
   coursePar: number;
   holePars: number[];
+  /** Optional per-hole distance. Length matches `holePars.length` when set. Entries may be `null`. */
+  holeYardages?: (number | null)[];
+  /** Optional 1..N difficulty ranking per hole. Length matches `holePars.length` when set. Entries may be `null`. */
+  holeStrokeIndex?: (number | null)[];
+  /** Optional freeform per-hole notes. Length matches `holePars.length` when set. */
+  holeDescriptions?: string[];
+  /** Optional per-hole photo URLs. Length matches `holePars.length` when set. */
+  holePhotoUrls?: string[];
   createdAt: string;
 }
 

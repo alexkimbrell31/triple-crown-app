@@ -8,3 +8,4 @@ eventRoutes.get('/:id', authMiddleware, EventController.getById);
 eventRoutes.get('/tournament/:tournamentId', authMiddleware, EventController.listByTournament);
 eventRoutes.post('/tournament/:tournamentId', adminMiddleware, EventController.create);
 eventRoutes.patch('/:id/status', adminMiddleware, EventController.updateStatus);
+eventRoutes.patch('/:id/course', adminMiddleware, EventController.updateCourse);

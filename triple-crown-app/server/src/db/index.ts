@@ -184,4 +184,17 @@ export async function initializeDatabase(): Promise<void> {
   if (!columnExists(database, 'events', 'hole_pars')) {
     database.exec('ALTER TABLE events ADD COLUMN hole_pars TEXT');
   }
+  // Course-editing extension: per-hole optional metadata stored as JSON arrays.
+  if (!columnExists(database, 'events', 'hole_yardages')) {
+    database.exec('ALTER TABLE events ADD COLUMN hole_yardages TEXT');
+  }
+  if (!columnExists(database, 'events', 'hole_stroke_index')) {
+    database.exec('ALTER TABLE events ADD COLUMN hole_stroke_index TEXT');
+  }
+  if (!columnExists(database, 'events', 'hole_descriptions')) {
+    database.exec('ALTER TABLE events ADD COLUMN hole_descriptions TEXT');
+  }
+  if (!columnExists(database, 'events', 'hole_photo_urls')) {
+    database.exec('ALTER TABLE events ADD COLUMN hole_photo_urls TEXT');
+  }
 }

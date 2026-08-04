@@ -158,6 +158,24 @@ class ApiClient {
     return response.data;
   }
 
+  async updateEventCourse(
+    eventId: string,
+    data: {
+      name: string;
+      holePars: number[];
+      holeYardages?: (number | null)[];
+      holeStrokeIndex?: (number | null)[];
+      holeDescriptions?: string[];
+      holePhotoUrls?: string[];
+    }
+  ): Promise<Event> {
+    const response = await this.client.patch<{ event: Event }>(
+      `/events/${eventId}/course`,
+      data
+    );
+    return response.data.event;
+  }
+
   // Score endpoints
   async upsertScore(data: Pick<Score, 'tournamentId' | 'eventId' | 'playerId' | 'score'>) {
     const response = await this.client.put('/scores', data);

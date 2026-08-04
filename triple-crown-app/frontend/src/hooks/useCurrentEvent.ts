@@ -38,7 +38,9 @@ export function useCurrentEvent(type: EventType): UseCurrentEventResult {
 
   return useMemo(() => {
     const event = events.find(e => e.type === type) ?? null;
-    const usingFallback = !event || event.holePars.length !== 18;
+    // Fall back to local par arrays only when there's no backend event of this type.
+    // A live event with a non-18 hole count (e.g. a 21-hole disc golf course) is still valid.
+    const usingFallback = !event || event.holePars.length === 0;
     const holePars = usingFallback ? FALLBACK_PARS[type] : event!.holePars;
     return { event, holePars, loading, usingFallback };
   }, [events, loading, type]);

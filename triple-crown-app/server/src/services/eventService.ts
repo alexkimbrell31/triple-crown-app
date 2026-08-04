@@ -25,6 +25,20 @@ export class EventService {
   updateEventStatus(id: string, status: EventStatus): Event | undefined {
     return EventQueries.updateEventStatus(id, status);
   }
+
+  updateEventCourse(
+    id: string,
+    data: {
+      name: string;
+      holePars: number[];
+      holeYardages?: (number | null)[];
+      holeStrokeIndex?: (number | null)[];
+      holeDescriptions?: string[];
+      holePhotoUrls?: string[];
+    }
+  ): Event | undefined {
+    return EventQueries.updateEventCourse(id, data);
+  }
 }
 
 export const eventService = new EventService();

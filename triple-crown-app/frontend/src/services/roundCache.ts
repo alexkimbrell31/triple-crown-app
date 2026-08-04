@@ -28,7 +28,7 @@ export function readCachedRound(
     const raw = window.localStorage.getItem(keyFor(tournamentId, eventId, playerId));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as CachedRound;
-    if (!Array.isArray(parsed.scores) || parsed.scores.length !== 18) return null;
+    if (!Array.isArray(parsed.scores) || parsed.scores.length < 1 || parsed.scores.length > 36) return null;
     return parsed;
   } catch {
     return null;
