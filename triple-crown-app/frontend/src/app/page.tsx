@@ -22,6 +22,7 @@ import EditNoteIcon from '@mui/icons-material/EditNote';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import ExploreIcon from '@mui/icons-material/Explore';
 import TuneIcon from '@mui/icons-material/Tune';
+import ManageAccountsIcon from '@mui/icons-material/ManageAccounts';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import UserAccountMenu from '@/components/UserAccountMenu';
@@ -57,34 +58,41 @@ const navItems: NavItem[] = [
     route: '/legends',
     color: '#f59e0b',
   },
+  // {
+  //   title: 'Score Corrections',
+  //   subtitle: 'Manage scores',
+  //   icon: <EditNoteIcon fontSize="large" />,
+  //   route: '/corrections',
+  //   color: '#ef5350',
+  //   adminOnly: true,
+  // },
+  // {
+  //   title: 'Analytics',
+  //   subtitle: 'Win odds and stats',
+  //   icon: <ShowChartIcon fontSize="large" />,
+  //   route: '/analytics',
+  //   color: '#10b981',
+  // },
+  // {
+  //   title: 'Find Courses',
+  //   subtitle: 'Course information',
+  //   icon: <ExploreIcon fontSize="large" />,
+  //   route: '/courses',
+  //   color: '#8b5cf6',
+  // },
+  // {
+  //   title: 'Preferences',
+  //   subtitle: 'Account settings',
+  //   icon: <TuneIcon fontSize="large" />,
+  //   route: '/preferences',
+  //   color: '#06b6d4',
+  // },
   {
-    title: 'Score Corrections',
-    subtitle: 'Manage scores',
-    icon: <EditNoteIcon fontSize="large" />,
-    route: '/corrections',
-    color: '#ef5350',
-    adminOnly: true,
-  },
-  {
-    title: 'Analytics',
-    subtitle: 'Win odds and stats',
-    icon: <ShowChartIcon fontSize="large" />,
-    route: '/analytics',
-    color: '#10b981',
-  },
-  {
-    title: 'Find Courses',
-    subtitle: 'Course information',
-    icon: <ExploreIcon fontSize="large" />,
-    route: '/courses',
-    color: '#8b5cf6',
-  },
-  {
-    title: 'Preferences',
-    subtitle: 'Account settings',
-    icon: <TuneIcon fontSize="large" />,
-    route: '/preferences',
-    color: '#06b6d4',
+    title: 'Account Settings',
+    subtitle: 'Update your profile',
+    icon: <ManageAccountsIcon fontSize="large" />,
+    route: '/account',
+    color: '#0ea5e9',
   },
   {
     title: 'Record Book',

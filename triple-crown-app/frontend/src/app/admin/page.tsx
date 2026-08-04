@@ -12,6 +12,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import GroupsIcon from '@mui/icons-material/Groups';
 import SportsGolfIcon from '@mui/icons-material/SportsGolf';
 import TerrainIcon from '@mui/icons-material/Terrain';
+import LockResetIcon from '@mui/icons-material/LockReset';
 import AdminShell from '@/components/AdminShell';
 
 const links = [
@@ -38,6 +39,12 @@ const links = [
     subtitle: 'Edit hole pars, yardage, stroke index, and notes for each sport.',
     href: '/admin/courses',
     icon: <TerrainIcon fontSize="large" />,
+  },
+  {
+    title: 'Reset Password',
+    subtitle: 'Set a new password for a user who is locked out.',
+    href: '/admin/reset-password',
+    icon: <LockResetIcon fontSize="large" />,
   },
 ];
 

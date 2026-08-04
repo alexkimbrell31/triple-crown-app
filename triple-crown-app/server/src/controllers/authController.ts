@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { UserQueries } from '@/db/queries';
 import { authService } from '@/services/authService';
+import { userService, UpdateSelfError } from '@/services/userService';
 import { AuthRequest } from '@/middleware/auth';
 
 export class AuthController {
@@ -28,8 +29,8 @@ export class AuthController {
       const user = UserQueries.createUser(email, passwordHash, name, role);
       const { accessToken, refreshToken } = authService.generateTokens(user);
 
-      res.cookie('accessToken', accessToken, { httpOnly: true, sameSite: 'lax' });
-      res.cookie('refreshToken', refreshToken, { httpOnly: true, sameSite: 'lax' });
+      res.cookie('accessToken', accessToken, authService.getAccessCookieOptions());
+      res.cookie('refreshToken', refreshToken, authService.getRefreshCookieOptions());
 
       res.status(201).json({
         user: {
@@ -66,8 +67,8 @@ export class AuthController {
       }
 
       const { accessToken, refreshToken } = authService.generateTokens(user);
-      res.cookie('accessToken', accessToken, { httpOnly: true, sameSite: 'lax' });
-      res.cookie('refreshToken', refreshToken, { httpOnly: true, sameSite: 'lax' });
+      res.cookie('accessToken', accessToken, authService.getAccessCookieOptions());
+      res.cookie('refreshToken', refreshToken, authService.getRefreshCookieOptions());
 
       res.json({
         user: {
@@ -103,8 +104,8 @@ export class AuthController {
       }
 
       const tokens = authService.generateTokens(user);
-      res.cookie('accessToken', tokens.accessToken, { httpOnly: true, sameSite: 'lax' });
-      res.cookie('refreshToken', tokens.refreshToken, { httpOnly: true, sameSite: 'lax' });
+      res.cookie('accessToken', tokens.accessToken, authService.getAccessCookieOptions());
+      res.cookie('refreshToken', tokens.refreshToken, authService.getRefreshCookieOptions());
 
       res.json({ ok: true });
     } catch (error) {
@@ -113,8 +114,9 @@ export class AuthController {
   }
 
   static logout(req: Request, res: Response): void {
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    const clearOptions = authService.getClearCookieOptions();
+    res.clearCookie('accessToken', clearOptions);
+    res.clearCookie('refreshToken', clearOptions);
     res.json({ ok: true });
   }
 
@@ -141,6 +143,47 @@ export class AuthController {
       });
     } catch (error) {
       res.status(500).json({ error: 'Failed to load profile', details: (error as Error).message });
+    }
+  }
+
+  static async updateMe(req: AuthRequest, res: Response): Promise<void> {
+    try {
+      if (!req.user?.id) {
+        res.status(401).json({ error: 'Unauthorized' });
+        return;
+      }
+
+      const { name, currentPassword, newPassword } = req.body as {
+        name?: string;
+        currentPassword?: string;
+        newPassword?: string;
+      };
+
+      const updated = await userService.updateSelf(req.user.id, {
+        name,
+        currentPassword,
+        newPassword,
+      });
+
+      if (!updated) {
+        res.status(404).json({ error: 'User not found' });
+        return;
+      }
+
+      res.json({
+        user: {
+          id: updated.id,
+          email: updated.email,
+          name: updated.name,
+          role: updated.role,
+        },
+      });
+    } catch (error) {
+      if (error instanceof UpdateSelfError) {
+        res.status(error.status).json({ error: error.message });
+        return;
+      }
+      res.status(500).json({ error: 'Failed to update profile', details: (error as Error).message });
     }
   }
 }

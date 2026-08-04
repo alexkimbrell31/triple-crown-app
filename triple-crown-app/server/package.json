@@ -11,7 +11,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "migrate": "ts-node src/db/migrations/run.ts",
-    "seed": "ts-node -r tsconfig-paths/register --transpile-only src/db/seed.ts"
+    "seed": "ts-node -r tsconfig-paths/register --transpile-only src/db/seed.ts",
+    "reset:testdata": "ts-node -r tsconfig-paths/register --transpile-only src/db/reset.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

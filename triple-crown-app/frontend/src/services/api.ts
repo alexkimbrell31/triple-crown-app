@@ -327,6 +327,15 @@ class ApiClient {
     return response.data.user;
   }
 
+  async updateMe(data: {
+    name?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }): Promise<User> {
+    const response = await this.client.patch<{ user: User }>('/auth/me', data);
+    return response.data.user;
+  }
+
   async getUser(userId: string) {
     const response = await this.client.get(`/users/${userId}`);
     return response.data;
@@ -343,8 +352,17 @@ class ApiClient {
   }
 
   async updateUser(userId: string, data: any) {
-    const response = await this.client.put(`/users/${userId}`, data);
+    // Server route is PATCH /users/:id (see server/src/routes/userRoutes.ts)
+    const response = await this.client.patch(`/users/${userId}`, data);
     return response.data;
+  }
+
+  async resetUserPassword(userId: string, newPassword: string): Promise<User> {
+    const response = await this.client.post<{ user: User }>(
+      `/users/${userId}/reset-password`,
+      { newPassword }
+    );
+    return response.data.user;
   }
 }
 

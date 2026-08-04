@@ -60,6 +60,10 @@ export class UserQueries {
       fields.push('role = ?');
       values.push(updates.role);
     }
+    if (updates.passwordHash) {
+      fields.push('password_hash = ?');
+      values.push(updates.passwordHash);
+    }
 
     if (fields.length === 0) return this.getUserById(id);
 
