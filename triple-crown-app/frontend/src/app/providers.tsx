@@ -24,9 +24,9 @@ export default function Providers({ children }: { children: ReactNode }) {
       <ThemeProvider theme={theme}>
         <CssBaseline />
         <AuthProvider>
-          <RosterProvider>
-            <TournamentProvider>{children}</TournamentProvider>
-          </RosterProvider>
+          <TournamentProvider>
+            <RosterProvider>{children}</RosterProvider>
+          </TournamentProvider>
         </AuthProvider>
       </ThemeProvider>
     </AppRouterCacheProvider>

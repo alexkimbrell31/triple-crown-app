@@ -148,7 +148,7 @@ export default function Home() {
         <Stack spacing={2} sx={{ mb: 5 }}>
           {navItems.map((item) => {
             // Filter out admin-only items for non-admin users
-            if (item.adminOnly && user?.role !== 'admin') {
+            if (item.adminOnly && user?.role !== 'admin' && user?.role !== 'superadmin') {
               return null;
             }
 

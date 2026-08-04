@@ -39,6 +39,15 @@ export function adminMiddleware(req: AuthRequest, res: Response, next: NextFunct
   });
 }
 
+export function superadminMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+  authMiddleware(req, res, () => {
+    if (req.user?.role !== 'superadmin') {
+      return res.status(403).json({ error: 'Forbidden: Superadmin access required' });
+    }
+    next();
+  });
+}
+
 /**
  * Authorizes the request if the caller is an admin OR the caller's user id matches the
  * `playerId` supplied on the request (checked in body first, then query, then params).

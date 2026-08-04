@@ -107,6 +107,77 @@ export async function initializeDatabase(): Promise<void> {
     );
 
     CREATE INDEX IF NOT EXISTS idx_hole_scores_score ON hole_scores(score_id);
+
+    -- Tournament roster: which users are participating in a given tournament.
+    CREATE TABLE IF NOT EXISTS tournament_rosters (
+      tournament_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (tournament_id, user_id),
+      FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_tournament_rosters_user ON tournament_rosters(user_id);
+
+    -- Teams for the 6v6 team competition. Two per tournament.
+    CREATE TABLE IF NOT EXISTS teams (
+      id TEXT PRIMARY KEY,
+      tournament_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_teams_tournament ON teams(tournament_id);
+
+    -- Team membership: which users are on which team. A user may be on at most one
+    -- team per tournament — enforced in the service layer via the tournament roster.
+    CREATE TABLE IF NOT EXISTS team_members (
+      team_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (team_id, user_id),
+      FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id);
+
+    -- Matchups: per-event, ordered slots the two teams compete in.
+    -- format='2v2-best-ball' for golf/disc-golf (2 players per team); format='1v1' for putt-putt.
+    CREATE TABLE IF NOT EXISTS matchups (
+      id TEXT PRIMARY KEY,
+      tournament_id TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      matchup_number INTEGER NOT NULL,
+      format TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (tournament_id) REFERENCES tournaments(id) ON DELETE CASCADE,
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+      UNIQUE(event_id, matchup_number)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_matchups_tournament ON matchups(tournament_id);
+    CREATE INDEX IF NOT EXISTS idx_matchups_event ON matchups(event_id);
+
+    -- Players in a matchup, grouped by team. For 2v2 each (matchup_id, team_id) has 2 rows;
+    -- for 1v1 each (matchup_id, team_id) has 1 row.
+    CREATE TABLE IF NOT EXISTS matchup_players (
+      matchup_id TEXT NOT NULL,
+      team_id TEXT NOT NULL,
+      user_id TEXT NOT NULL,
+      PRIMARY KEY (matchup_id, user_id),
+      FOREIGN KEY (matchup_id) REFERENCES matchups(id) ON DELETE CASCADE,
+      FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_matchup_players_team ON matchup_players(team_id);
+    CREATE INDEX IF NOT EXISTS idx_matchup_players_user ON matchup_players(user_id);
   `);
 
   // Idempotent migration for existing DBs: ensure events.hole_pars exists.

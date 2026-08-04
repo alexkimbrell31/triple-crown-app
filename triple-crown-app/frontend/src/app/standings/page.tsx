@@ -27,8 +27,9 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { useAuth } from '@/hooks/useAuth';
 import { usePolling } from '@/hooks/usePolling';
 import UserAccountMenu from '@/components/UserAccountMenu';
+import TeamCompetitionSection from '@/components/TeamCompetitionSection';
 import api from '@/services/api';
-import { Event, Leaderboard, Tournament } from '@/types';
+import { Event, Leaderboard, TeamStandings, Tournament } from '@/types';
 
 type EventType = 'disc-golf' | 'golf' | 'putt-putt';
 type TabValue = 'overall' | EventType;
@@ -118,6 +119,20 @@ export default function StandingsPage() {
     loading: leaderboardLoading,
     error: leaderboardError,
   } = usePolling<Leaderboard | null>(fetchLeaderboard, {
+    interval: POLL_INTERVAL_MS,
+    enabled: Boolean(tournamentId),
+  });
+
+  const fetchTeamStandings = useCallback(async (): Promise<TeamStandings | null> => {
+    if (!tournamentId) return null;
+    return api.getTeamStandings(tournamentId);
+  }, [tournamentId]);
+
+  const {
+    data: teamStandings,
+    loading: teamStandingsLoading,
+    error: teamStandingsError,
+  } = usePolling<TeamStandings | null>(fetchTeamStandings, {
     interval: POLL_INTERVAL_MS,
     enabled: Boolean(tournamentId),
   });
@@ -288,6 +303,12 @@ export default function StandingsPage() {
             </Table>
           </TableContainer>
         )}
+
+        <TeamCompetitionSection
+          standings={teamStandings}
+          loading={teamStandingsLoading}
+          error={teamStandingsError}
+        />
       </>
     );
   };

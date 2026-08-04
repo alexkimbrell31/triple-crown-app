@@ -33,7 +33,7 @@ export default function ScorecardPage({ sport }: ScorecardPageProps) {
   const searchParams = useSearchParams();
   const { isAuthenticated, loading: authLoading, user, logout } = useAuth();
   const { event, holePars, usingFallback } = useCurrentEvent(sport);
-  const { users, loading: rosterLoading } = useRoster();
+  const { rosterUsers: users, loading: rosterLoading } = useRoster();
 
   const playerIds = useMemo(() => {
     const raw = searchParams.get('players');

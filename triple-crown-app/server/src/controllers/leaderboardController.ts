@@ -46,4 +46,27 @@ export class LeaderboardController {
       });
     }
   }
+
+  static getTeamStandings(req: Request, res: Response): void {
+    try {
+      const { tournamentId } = req.params;
+
+      if (!leaderboardService.tournamentExists(tournamentId)) {
+        res.status(404).json({ error: 'Tournament not found' });
+        return;
+      }
+
+      const standings = leaderboardService.getTeamStandings(tournamentId);
+      if (!standings) {
+        res.json({ standings: null });
+        return;
+      }
+      res.json({ standings });
+    } catch (error) {
+      res.status(500).json({
+        error: 'Failed to get team standings',
+        details: (error as Error).message,
+      });
+    }
+  }
 }

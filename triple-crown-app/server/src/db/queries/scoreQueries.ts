@@ -21,6 +21,14 @@ export interface TournamentAggregateRow {
   holesPlayed: number;
 }
 
+/** One row per (player, event, hole) across an entire tournament. */
+export interface TournamentHoleRow {
+  playerId: string;
+  eventId: string;
+  holeNumber: number;
+  strokes: number;
+}
+
 export class ScoreQueries {
   static getScoreById(id: string): Score | undefined {
     const db = getDatabase();
@@ -184,6 +192,25 @@ export class ScoreQueries {
       .all(tournamentId) as TournamentAggregateRow[];
 
     return rows.filter(row => !(row.holesPlayed === 0 && row.score === 0));
+  }
+
+  /**
+   * Returns every recorded hole stroke across the tournament, joined so the caller can
+   * group by (playerId, eventId) without touching the scores table again.
+   */
+  static getTournamentHoleRows(tournamentId: string): TournamentHoleRow[] {
+    const db = getDatabase();
+    return db
+      .prepare(
+        `SELECT s.player_id  AS playerId,
+                s.event_id   AS eventId,
+                h.hole_number AS holeNumber,
+                h.strokes    AS strokes
+         FROM scores s
+         JOIN hole_scores h ON h.score_id = s.id
+         WHERE s.tournament_id = ?`
+      )
+      .all(tournamentId) as TournamentHoleRow[];
   }
 
   private static mapRow(row: any): Score {

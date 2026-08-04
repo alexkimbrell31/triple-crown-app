@@ -37,7 +37,7 @@ interface PlayerPickerProps {
 export default function PlayerPicker({ sport }: PlayerPickerProps) {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading, user, logout } = useAuth();
-  const { users, loading: rosterLoading, error: rosterError } = useRoster();
+  const { rosterUsers: users, loading: rosterLoading, error: rosterError } = useRoster();
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [hasInitializedSelection, setHasInitializedSelection] = useState(false);

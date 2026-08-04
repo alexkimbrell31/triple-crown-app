@@ -1,5 +1,17 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { AuthResponse, Event, Leaderboard, PlayerOdds, Round, Score, Tournament, User } from '@/types';
+import {
+  AuthResponse,
+  Event,
+  Leaderboard,
+  MatchupWithPlayers,
+  PlayerOdds,
+  Round,
+  Score,
+  TeamStandings,
+  TeamWithMembers,
+  Tournament,
+  User,
+} from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
@@ -208,6 +220,71 @@ class ApiClient {
       { params: event ? { event } : undefined }
     );
     return response.data;
+  }
+
+  async getTeamStandings(tournamentId: string): Promise<TeamStandings | null> {
+    const response = await this.client.get<{ standings: TeamStandings | null }>(
+      `/tournaments/${tournamentId}/team-standings`
+    );
+    return response.data.standings;
+  }
+
+  // Roster + team + matchup endpoints (superadmin writes)
+  async getRoster(tournamentId: string): Promise<string[]> {
+    const response = await this.client.get<{ userIds: string[] }>(
+      `/tournaments/${tournamentId}/roster`
+    );
+    return response.data.userIds;
+  }
+
+  async setRoster(tournamentId: string, userIds: string[]): Promise<string[]> {
+    const response = await this.client.put<{ userIds: string[] }>(
+      `/tournaments/${tournamentId}/roster`,
+      { userIds }
+    );
+    return response.data.userIds;
+  }
+
+  async getTeams(tournamentId: string): Promise<TeamWithMembers[]> {
+    const response = await this.client.get<{ teams: TeamWithMembers[] }>(
+      `/tournaments/${tournamentId}/teams`
+    );
+    return response.data.teams;
+  }
+
+  async setTeams(
+    tournamentId: string,
+    teams: Array<{ id?: string; name: string; color: string; memberIds: string[] }>
+  ): Promise<TeamWithMembers[]> {
+    const response = await this.client.put<{ teams: TeamWithMembers[] }>(
+      `/tournaments/${tournamentId}/teams`,
+      { teams }
+    );
+    return response.data.teams;
+  }
+
+  async getMatchups(tournamentId: string, eventId: string): Promise<MatchupWithPlayers[]> {
+    const response = await this.client.get<{ matchups: MatchupWithPlayers[] }>(
+      `/tournaments/${tournamentId}/events/${eventId}/matchups`
+    );
+    return response.data.matchups;
+  }
+
+  async setMatchups(
+    tournamentId: string,
+    eventId: string,
+    matchups: Array<{
+      matchupNumber: number;
+      format: '2v2-best-ball' | '1v1';
+      teamAPlayerIds: string[];
+      teamBPlayerIds: string[];
+    }>
+  ): Promise<MatchupWithPlayers[]> {
+    const response = await this.client.put<{ matchups: MatchupWithPlayers[] }>(
+      `/tournaments/${tournamentId}/events/${eventId}/matchups`,
+      { matchups }
+    );
+    return response.data.matchups;
   }
 
   // Analytics endpoints

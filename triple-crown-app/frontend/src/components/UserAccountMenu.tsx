@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type MouseEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Box,
   Button,
@@ -16,6 +17,8 @@ import {
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import LogoutIcon from '@mui/icons-material/Logout';
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import { useAuth } from '@/hooks/useAuth';
 
 interface UserAccountMenuProps {
   userName: string;
@@ -25,6 +28,8 @@ interface UserAccountMenuProps {
 
 export default function UserAccountMenu({ userName, onSignOut, disabled = false }: UserAccountMenuProps) {
   const theme = useTheme();
+  const router = useRouter();
+  const { user } = useAuth();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -33,6 +38,7 @@ export default function UserAccountMenu({ userName, onSignOut, disabled = false 
 
   const menuOpen = Boolean(anchorEl);
   const sheetOpen = drawerOpen;
+  const showAdminLink = user?.role === 'superadmin';
 
   const openMenu = (event: MouseEvent<HTMLButtonElement>) => {
     if (disabled || isSigningOut) return;
@@ -46,6 +52,11 @@ export default function UserAccountMenu({ userName, onSignOut, disabled = false 
   const closeMenu = () => {
     setAnchorEl(null);
     setDrawerOpen(false);
+  };
+
+  const handleAdmin = () => {
+    closeMenu();
+    router.push('/admin');
   };
 
   const handleSignOut = async () => {
@@ -100,6 +111,14 @@ export default function UserAccountMenu({ userName, onSignOut, disabled = false 
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         MenuListProps={{ 'aria-labelledby': 'user-account-menu-trigger' }}
       >
+        {showAdminLink && (
+          <MenuItem onClick={handleAdmin}>
+            <ListItemIcon>
+              <AdminPanelSettingsIcon fontSize="small" />
+            </ListItemIcon>
+            Admin
+          </MenuItem>
+        )}
         <MenuItem onClick={handleSignOut} disabled={isSigningOut}>
           <ListItemIcon>
             <LogoutIcon fontSize="small" />
@@ -131,6 +150,14 @@ export default function UserAccountMenu({ userName, onSignOut, disabled = false 
           </Box>
           <Divider sx={{ mb: 1 }} />
           <List disablePadding>
+            {showAdminLink && (
+              <ListItemButton onClick={handleAdmin} sx={{ borderRadius: 2 }}>
+                <ListItemIcon>
+                  <AdminPanelSettingsIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText primary="Admin" />
+              </ListItemButton>
+            )}
             <ListItemButton onClick={handleSignOut} disabled={isSigningOut} sx={{ borderRadius: 2 }}>
               <ListItemIcon>
                 <LogoutIcon fontSize="small" />

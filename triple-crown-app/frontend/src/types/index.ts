@@ -1,4 +1,4 @@
-export type UserRole = 'player' | 'admin';
+export type UserRole = 'player' | 'admin' | 'superadmin';
 
 export interface User {
   id: string;
@@ -105,4 +105,80 @@ export interface PlayerOdds {
 
 export interface AuthResponse {
   user: User;
+}
+
+export type MatchupFormat = '2v2-best-ball' | '1v1';
+export type MatchupStatus = 'not-started' | 'in-progress' | 'final';
+export type MatchupLeader = 'A' | 'B' | 'tied';
+export type EventType = 'disc-golf' | 'golf' | 'putt-putt';
+
+export interface Team {
+  id: string;
+  tournamentId: string;
+  name: string;
+  color: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeamWithMembers extends Team {
+  memberIds: string[];
+}
+
+export interface Matchup {
+  id: string;
+  tournamentId: string;
+  eventId: string;
+  matchupNumber: number;
+  format: MatchupFormat;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MatchupWithPlayers extends Matchup {
+  /** Player IDs on Team A (2 for 2v2, 1 for 1v1). */
+  teamAPlayerIds: string[];
+  /** Player IDs on Team B (2 for 2v2, 1 for 1v1). */
+  teamBPlayerIds: string[];
+}
+
+export interface TeamMatchupSide {
+  teamId: string;
+  players: Array<{ userId: string; userName: string }>;
+  strokes: number;
+  holesPlayed: number;
+  toPar: number;
+}
+
+export interface TeamMatchupResult {
+  matchupId: string;
+  eventId: string;
+  eventType: EventType;
+  matchupNumber: number;
+  format: MatchupFormat;
+  teamA: TeamMatchupSide;
+  teamB: TeamMatchupSide;
+  status: MatchupStatus;
+  leader: MatchupLeader | 'not-started';
+  pointsA: number;
+  pointsB: number;
+}
+
+export interface TeamStandingsSportBreakdown {
+  eventId: string;
+  eventType: EventType;
+  eventName: string;
+  matchups: TeamMatchupResult[];
+  teamAPoints: number;
+  teamBPoints: number;
+  maxPoints: number;
+}
+
+export interface TeamStandings {
+  tournamentId: string;
+  timestamp: string;
+  teamA: { id: string; name: string; color: string; points: number };
+  teamB: { id: string; name: string; color: string; points: number };
+  sports: TeamStandingsSportBreakdown[];
+  maxPoints: number;
 }
