@@ -11,6 +11,7 @@ import {
   TeamWithMembers,
   Tournament,
   User,
+  UserRole,
 } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
@@ -361,6 +362,14 @@ class ApiClient {
     const response = await this.client.post<{ user: User }>(
       `/users/${userId}/reset-password`,
       { newPassword }
+    );
+    return response.data.user;
+  }
+
+  async updateUserRole(userId: string, role: UserRole): Promise<User> {
+    const response = await this.client.patch<{ user: User }>(
+      `/users/${userId}/role`,
+      { role }
     );
     return response.data.user;
   }

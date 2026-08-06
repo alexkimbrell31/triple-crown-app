@@ -79,6 +79,30 @@ export class UserService {
     const passwordHash = await authService.hashPassword(newPassword);
     return UserQueries.updateUser(id, { passwordHash });
   }
+
+  updateUserRole(
+    id: string,
+    role: 'player' | 'admin' | 'superadmin',
+    actingUserId: string,
+  ): User | undefined {
+    if (id === actingUserId) {
+      throw new UpdateSelfError('You cannot change your own role', 403);
+    }
+    const existing = UserQueries.getUserById(id);
+    if (!existing) {
+      throw new UpdateSelfError('User not found', 404);
+    }
+    if (existing.role === role) {
+      return existing;
+    }
+    if (existing.role === 'superadmin' && role !== 'superadmin') {
+      const superadminCount = UserQueries.countByRole('superadmin');
+      if (superadminCount <= 1) {
+        throw new UpdateSelfError('Cannot demote the last superadmin', 409);
+      }
+    }
+    return UserQueries.updateUser(id, { role });
+  }
 }
 
 export const userService = new UserService();

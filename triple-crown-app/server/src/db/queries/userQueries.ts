@@ -20,6 +20,12 @@ export class UserQueries {
     return rows.map(row => this.mapRow(row));
   }
 
+  static countByRole(role: 'player' | 'admin' | 'superadmin'): number {
+    const db = getDatabase();
+    const row = db.prepare('SELECT COUNT(*) as count FROM users WHERE role = ?').get(role) as { count: number };
+    return row.count;
+  }
+
   static createUser(email: string, passwordHash: string, name: string, role: 'player' | 'admin' | 'superadmin' = 'player'): User {
     const db = getDatabase();
     const id = globalThis.crypto.randomUUID();

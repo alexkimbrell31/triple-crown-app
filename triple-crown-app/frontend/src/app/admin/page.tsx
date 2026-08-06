@@ -41,8 +41,8 @@ const links = [
     icon: <TerrainIcon fontSize="large" />,
   },
   {
-    title: 'Reset Password',
-    subtitle: 'Set a new password for a user who is locked out.',
+    title: 'User Management',
+    subtitle: 'Change roles and reset passwords for users.',
     href: '/admin/reset-password',
     icon: <LockResetIcon fontSize="large" />,
   },
