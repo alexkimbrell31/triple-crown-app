@@ -12,10 +12,15 @@ import {
   Typography,
 } from '@mui/material';
 
-interface FrontNineSummaryProps {
-  pars: number[];                                          // full 18-hole par array
-  players: { id: string; name: string }[];                 // ordered players
-  scoresByPlayer: Record<string, (number | null)[]>;       // scores keyed by playerId
+interface HoleRangeSummaryProps {
+  /** Section title (e.g. "Front Nine Summary", "Back Nine Summary"). */
+  title: string;
+  /** Already-sliced par array covering just the holes in this range. */
+  pars: number[];
+  /** 1-based hole number of the first hole in the range (used to slice player scores). */
+  startHole: number;
+  players: { id: string; name: string }[];
+  scoresByPlayer: Record<string, (number | null)[]>;
 }
 
 const CELL_SIZE = 24;
@@ -53,18 +58,21 @@ function scoreCellSx(score: number | null, par: number) {
   return base;
 }
 
-export default function FrontNineSummary({
+export default function HoleRangeSummary({
+  title,
   pars,
+  startHole,
   players,
   scoresByPlayer,
-}: FrontNineSummaryProps) {
-  const frontPars = pars.slice(0, 9);
-  const totalPar = frontPars.reduce((a, b) => a + b, 0);
+}: HoleRangeSummaryProps) {
+  const totalPar = pars.reduce((a, b) => a + b, 0);
+  const sliceStart = startHole - 1;
+  const sliceEnd = sliceStart + pars.length;
 
   return (
     <Box sx={{ px: 1, py: 3 }}>
       <Typography variant="h5" fontWeight="bold" textAlign="center" gutterBottom>
-        Front Nine Summary
+        {title}
       </Typography>
 
       <TableContainer component={Paper} elevation={2} sx={{ mt: 2, overflowX: 'hidden' }}>
@@ -74,9 +82,9 @@ export default function FrontNineSummary({
               <TableCell sx={{ fontWeight: 700, fontSize: 11, px: 0.5, width: NAME_COL_WIDTH }}>
                 Player
               </TableCell>
-              {frontPars.map((_, i) => (
+              {pars.map((_, i) => (
                 <TableCell key={i} align="center" sx={{ fontWeight: 700, fontSize: 11, px: 0 }}>
-                  {i + 1}
+                  {startHole + i}
                 </TableCell>
               ))}
               <TableCell align="center" sx={{ fontWeight: 700, fontSize: 11, px: 0.5, width: 32 }}>
@@ -90,7 +98,7 @@ export default function FrontNineSummary({
               <TableCell sx={{ fontWeight: 600, fontSize: 11, color: 'text.secondary', px: 0.5 }}>
                 Par
               </TableCell>
-              {frontPars.map((p, i) => (
+              {pars.map((p, i) => (
                 <TableCell key={i} align="center" sx={{ fontSize: 11, px: 0 }}>
                   {p}
                 </TableCell>
@@ -103,9 +111,10 @@ export default function FrontNineSummary({
             {/* One row per player */}
             {players.map(p => {
               const pScores = scoresByPlayer[p.id] ?? [];
-              const frontScores = pScores.slice(0, 9);
-              const totalScore = frontScores.reduce((sum: number, s) => sum + (s ?? 0), 0);
-              const allEntered = frontScores.length === 9 && frontScores.every(s => s !== null);
+              const rangeScores = pScores.slice(sliceStart, sliceEnd);
+              const totalScore = rangeScores.reduce((sum: number, s) => sum + (s ?? 0), 0);
+              const allEntered =
+                rangeScores.length === pars.length && rangeScores.every(s => s !== null);
 
               return (
                 <TableRow key={p.id}>
@@ -123,8 +132,8 @@ export default function FrontNineSummary({
                   >
                     {p.name}
                   </TableCell>
-                  {frontPars.map((par, i) => {
-                    const s = frontScores[i] ?? null;
+                  {pars.map((par, i) => {
+                    const s = rangeScores[i] ?? null;
                     return (
                       <TableCell key={i} align="center" sx={{ px: 0 }}>
                         <Box sx={scoreCellSx(s, par)}>

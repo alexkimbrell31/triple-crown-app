@@ -21,28 +21,48 @@ import { initializeDatabase } from '@/db';
 
 dotenv.config();
 
-const GOLF_PARS = [4, 3, 5, 4, 4, 3, 4, 5, 4, 4, 4, 3, 5, 4, 3, 4, 5, 4];
-const DISC_GOLF_PARS = [3, 3, 4, 3, 3, 3, 4, 3, 3, 3, 4, 3, 3, 3, 4, 3, 3, 3];
+// --- Ballantrae Golf Club (Tee III: 6243 yds, 69.7/119). Real scorecard data. ---
+const GOLF_PARS = [4, 5, 3, 5, 3, 4, 5, 3, 4, 4, 4, 4, 5, 3, 4, 4, 3, 5];
+const GOLF_YARDAGES = [
+  366, 520, 156, 497, 128, 378, 517, 184, 385, 324, 430, 340, 531, 185, 390, 322, 136, 454,
+];
+const GOLF_STROKE_INDEX = [13, 1, 15, 5, 17, 3, 9, 11, 7, 14, 6, 12, 10, 2, 4, 8, 16, 18];
+const GOLF_HOLE_NAMES = [
+  'Fáilte',
+  "Queen's View",
+  'River Tweed',
+  'Glen Etive',
+  'Ballantrae Burn',
+  'St Abbs Head',
+  'Greenside Dale',
+  "Alexander's Call",
+  'Royal Quarter Mile',
+  'Abbey Craig',
+  'Iolair',
+  'Dunnet Head',
+  'Hawkness Monster',
+  'Offering to Nessie',
+  'Bealach',
+  'Bidh Curamach',
+  'Eilean Donan',
+  "Arthur's Seat",
+];
+
+const DISC_GOLF_PARS = [
+  4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+];
+// Clay course, Blue pads / long basket layout. Distances in feet.
+const DISC_GOLF_DISTANCES = [
+  704, 347, 322, 257, 290, 211, 234, 272, 277, 223, 402, 260, 276, 267, 213, 324, 283, 326, 213,
+  164, 331,
+];
 const PUTT_PUTT_PARS = [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];
 
 const SEED_YEAR = 2026;
 const DEFAULT_PASSWORD = 'password123';
 
-// 12 seed players (Team A = 1..6, Team B = 7..12) plus one superadmin.
-const SEED_PLAYERS: Array<{ email: string; name: string }> = [
-  { email: 'alice@triplecrown.dev', name: 'Alice Anderson' },
-  { email: 'bob@triplecrown.dev', name: 'Bob Baker' },
-  { email: 'carol@triplecrown.dev', name: 'Carol Chen' },
-  { email: 'dan@triplecrown.dev', name: 'Dan Diaz' },
-  { email: 'evan@triplecrown.dev', name: 'Evan Ellis' },
-  { email: 'fiona@triplecrown.dev', name: 'Fiona Fox' },
-  { email: 'greg@triplecrown.dev', name: 'Greg Green' },
-  { email: 'hank@triplecrown.dev', name: 'Hank Ho' },
-  { email: 'ivy@triplecrown.dev', name: 'Ivy Ito' },
-  { email: 'jack@triplecrown.dev', name: 'Jack Jones' },
-  { email: 'kim@triplecrown.dev', name: 'Kim Kelley' },
-  { email: 'leo@triplecrown.dev', name: 'Leo Lopez' },
-];
+// Superadmin is the only seeded user — real players sign up through the app.
+const SEED_PLAYERS: Array<{ email: string; name: string }> = [];
 
 const SEED_SUPERADMIN = { email: 'superadmin@triplecrown.dev', name: 'Super Admin' };
 
@@ -77,18 +97,47 @@ async function main() {
     name: string;
     order: number;
     holePars: number[];
+    holeYardages?: number[];
+    holeStrokeIndex?: number[];
+    holeDescriptions?: string[];
   }> = [
-    { type: 'golf', name: 'Golf', order: 1, holePars: GOLF_PARS },
-    { type: 'disc-golf', name: 'Disc Golf', order: 2, holePars: DISC_GOLF_PARS },
+    {
+      type: 'golf',
+      name: 'Golf',
+      order: 1,
+      holePars: GOLF_PARS,
+      holeYardages: GOLF_YARDAGES,
+      holeStrokeIndex: GOLF_STROKE_INDEX,
+      holeDescriptions: GOLF_HOLE_NAMES,
+    },
+    { type: 'disc-golf', name: 'Disc Golf', order: 2, holePars: DISC_GOLF_PARS, holeYardages: DISC_GOLF_DISTANCES },
     { type: 'putt-putt', name: 'Putt Putt', order: 3, holePars: PUTT_PUTT_PARS },
   ];
 
   for (const spec of wanted) {
     const coursePar = spec.holePars.reduce((sum, p) => sum + p, 0);
-    if (byType.has(spec.type)) {
-      console.log(`  Event exists: ${spec.name} (${byType.get(spec.type)!.id})`);
+    const hasExtras =
+      spec.holeYardages !== undefined ||
+      spec.holeStrokeIndex !== undefined ||
+      spec.holeDescriptions !== undefined;
+
+    const existingEvent = byType.get(spec.type);
+    if (existingEvent) {
+      if (hasExtras) {
+        EventQueries.updateEventCourse(existingEvent.id, {
+          name: spec.name,
+          holePars: spec.holePars,
+          holeYardages: spec.holeYardages,
+          holeStrokeIndex: spec.holeStrokeIndex,
+          holeDescriptions: spec.holeDescriptions,
+        });
+        console.log(`  Updated event: ${spec.name} (${existingEvent.id}) — par ${coursePar}`);
+      } else {
+        console.log(`  Event exists: ${spec.name} (${existingEvent.id})`);
+      }
       continue;
     }
+
     const event = EventQueries.createEvent(
       tournament.id,
       spec.type,
@@ -98,6 +147,15 @@ async function main() {
       'pending',
       spec.holePars
     );
+    if (hasExtras) {
+      EventQueries.updateEventCourse(event.id, {
+        name: spec.name,
+        holePars: spec.holePars,
+        holeYardages: spec.holeYardages,
+        holeStrokeIndex: spec.holeStrokeIndex,
+        holeDescriptions: spec.holeDescriptions,
+      });
+    }
     console.log(`  Created event: ${spec.name} (${event.id}) — par ${coursePar}`);
   }
 
@@ -118,6 +176,15 @@ async function main() {
   console.log('\nSeeding users...');
   ensureUser(SEED_SUPERADMIN.email, SEED_SUPERADMIN.name, 'superadmin');
   const players = SEED_PLAYERS.map(p => ensureUser(p.email, p.name, 'player'));
+
+  if (players.length === 0) {
+    console.log(
+      '\nSkipping roster/teams/matchups: no seed players configured (real players sign up through the app).'
+    );
+    console.log('\nSeed complete.');
+    console.log(`\nDefault password for the seeded superadmin: "${DEFAULT_PASSWORD}"`);
+    process.exit(0);
+  }
 
   // --- Roster ------------------------------------------------------------
   console.log('\nSeeding roster...');

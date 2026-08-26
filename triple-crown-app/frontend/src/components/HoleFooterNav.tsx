@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Box, Button } from '@mui/material';
+import { TabDescriptor, tabLabel } from './scorecardTabs';
 
 /**
  * Aggregated per-hole indicator state across all players being scored.
@@ -15,28 +16,12 @@ import { Box, Button } from '@mui/material';
 export type HoleIndicator = 'empty' | 'partial' | 'saved' | 'pending' | 'error';
 
 interface HoleFooterNavProps {
-  activeTab: number;                    // 0–19
-  holeIndicators: HoleIndicator[];      // length-18 array, hole 1 at index 0
+  activeTab: number;
+  /** Length matches the number of holes; hole 1 at index 0. */
+  holeIndicators: HoleIndicator[];
+  /** Ordered tab descriptors (holes + summaries). Built by `buildTabs`. */
+  tabs: TabDescriptor[];
   onTabChange: (tab: number) => void;
-}
-
-/**
- * 20 tabs mapped as:
- *   Index  0-8   = Holes 1-9
- *   Index  9     = Front-Nine Summary ("F9")
- *   Index 10-18  = Holes 10-18
- *   Index 19     = Full-Round Summary ("Full")
- */
-function tabLabel(index: number): string {
-  if (index <= 8) return String(index + 1);
-  if (index === 9) return 'F9';
-  if (index <= 18) return String(index);
-  return 'Full';
-}
-
-function tabToHoleIdx(tabIndex: number): number | null {
-  if (tabIndex === 9 || tabIndex === 19) return null;
-  return tabIndex <= 8 ? tabIndex : tabIndex - 1;
 }
 
 function dotColorFor(indicator: HoleIndicator): string | undefined {
@@ -58,6 +43,7 @@ function dotColorFor(indicator: HoleIndicator): string | undefined {
 export default function HoleFooterNav({
   activeTab,
   holeIndicators,
+  tabs,
   onTabChange,
 }: HoleFooterNavProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -94,12 +80,12 @@ export default function HoleFooterNav({
         '&::-webkit-scrollbar': { display: 'none' },
       }}
     >
-      {Array.from({ length: 20 }, (_, i) => {
+      {tabs.map((tab, i) => {
         const isActive = i === activeTab;
-        const holeIdx = tabToHoleIdx(i);
+        const holeIdx = tab.kind === 'hole' ? tab.holeNumber - 1 : null;
         const dot =
           holeIdx !== null ? dotColorFor(holeIndicators[holeIdx] ?? 'empty') : undefined;
-        const isSummary = i === 9 || i === 19;
+        const isSummary = tab.kind !== 'hole';
 
         return (
           <Button
@@ -124,7 +110,7 @@ export default function HoleFooterNav({
               },
             }}
           >
-            {tabLabel(i)}
+            {tabLabel(tab)}
             {dot && !isActive && (
               <Box
                 sx={{

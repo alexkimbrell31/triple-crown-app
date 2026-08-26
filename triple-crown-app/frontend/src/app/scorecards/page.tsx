@@ -40,7 +40,7 @@ const sportItems: SportItem[] = [
   },
   {
     title: 'Disc Golf',
-    subtitle: '18 holes - Par 58',
+    subtitle: '21 holes - Par 64',
     icon: <SportsIcon fontSize="large" />,
     route: '/scorecards/disc-golf/players',
     color: '#1565c0',

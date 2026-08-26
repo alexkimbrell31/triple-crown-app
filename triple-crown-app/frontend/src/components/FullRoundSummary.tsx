@@ -165,8 +165,20 @@ export default function FullRoundSummary({
   players,
   scoresByPlayer,
 }: FullRoundSummaryProps) {
-  const frontPars = pars.slice(0, 9);
-  const backPars = pars.slice(9, 18);
+  // Chunk holes into groups of up to 9. For 18-hole rounds this stays the
+  // familiar Front Nine / Back Nine; for other counts (e.g. 21-hole disc golf)
+  // the tail is a partial group labeled with its hole range.
+  const is18 = pars.length === 18;
+  const chunks: { label: string; pars: number[]; startHole: number }[] = [];
+  for (let start = 0; start < pars.length; start += 9) {
+    const end = Math.min(start + 9, pars.length);
+    const chunkPars = pars.slice(start, end);
+    let label: string;
+    if (is18 && start === 0) label = 'Front Nine';
+    else if (is18 && start === 9) label = 'Back Nine';
+    else label = `Holes ${start + 1}-${end}`;
+    chunks.push({ label, pars: chunkPars, startHole: start + 1 });
+  }
 
   return (
     <Box sx={{ px: 1, py: 3 }}>
@@ -174,20 +186,16 @@ export default function FullRoundSummary({
         Full Round Scorecard
       </Typography>
 
-      <NineHoleTable
-        label="Front Nine"
-        pars={frontPars}
-        players={players}
-        scoresByPlayer={scoresByPlayer}
-        startHole={1}
-      />
-      <NineHoleTable
-        label="Back Nine"
-        pars={backPars}
-        players={players}
-        scoresByPlayer={scoresByPlayer}
-        startHole={10}
-      />
+      {chunks.map(({ label, pars: chunkPars, startHole }) => (
+        <NineHoleTable
+          key={startHole}
+          label={label}
+          pars={chunkPars}
+          players={players}
+          scoresByPlayer={scoresByPlayer}
+          startHole={startHole}
+        />
+      ))}
     </Box>
   );
 }

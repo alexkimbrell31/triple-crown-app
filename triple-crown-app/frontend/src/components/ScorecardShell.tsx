@@ -4,8 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Box, CircularProgress } from '@mui/material';
 import MultiPlayerHoleView from './MultiPlayerHoleView';
 import HoleFooterNav, { HoleIndicator } from './HoleFooterNav';
-import FrontNineSummary from './FrontNineSummary';
+import HoleRangeSummary from './HoleRangeSummary';
 import FullRoundSummary from './FullRoundSummary';
+import { buildTabs } from './scorecardTabs';
 import { Event, Round } from '@/types';
 import api from '@/services/api';
 import { HoleSyncStatus, useHoleScoreSync } from '@/hooks/useHoleScoreSync';
@@ -16,24 +17,12 @@ interface ScorecardShellProps {
   event: Event | null;
   /** Ordered list of players being scored. */
   players: { id: string; name: string }[];
-  /** Per-hole pars (18). Falls back from the event or a hardcoded array. */
+  /** Per-hole pars. Length determines total hole count for this round; may be non-18. */
   pars: number[];
 }
 
-// Tab index mapping (20 total):
-// 0-8   = Holes 1-9
-// 9     = Front-nine summary
-// 10-18 = Holes 10-18
-// 19    = Full-round summary
-function tabToHoleIndex(tab: number): number | null {
-  if (tab <= 8) return tab;
-  if (tab === 9) return null;
-  if (tab <= 18) return tab - 1;
-  return null;
-}
-
-function emptyScores(): (number | null)[] {
-  return Array(18).fill(null);
+function emptyScores(size: number): (number | null)[] {
+  return Array(size).fill(null);
 }
 
 export default function ScorecardShell({ event, players, pars }: ScorecardShellProps) {
@@ -45,6 +34,10 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
 
   const tournamentId = event?.tournamentId ?? null;
   const eventId = event?.id ?? null;
+  const numHoles = pars.length > 0 ? pars.length : 18;
+
+  const tabs = useMemo(() => buildTabs(numHoles), [numHoles]);
+  const currentTab = tabs[activeTab];
 
   // Stable id list for hook and dependency arrays.
   const playerIds = useMemo(() => players.map(p => p.id), [players]);
@@ -64,19 +57,19 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
    */
   const applyPlayerRound = useCallback(
     (playerId: string, round: Round): (number | null)[] => {
-      if (!tournamentId || !eventId) return emptyScores();
+      if (!tournamentId || !eventId) return emptyScores(numHoles);
 
-      const next: (number | null)[] = emptyScores();
+      const next: (number | null)[] = emptyScores(numHoles);
       for (const hole of round.holes) {
         const idx = hole.holeNumber - 1;
-        if (idx >= 0 && idx < 18) next[idx] = hole.strokes;
+        if (idx >= 0 && idx < numHoles) next[idx] = hole.strokes;
       }
 
       const cached = readCachedRound(tournamentId, eventId, playerId);
       if (cached) {
         for (const holeNumber of cached.pendingHoles) {
           const idx = holeNumber - 1;
-          if (idx < 0 || idx >= 18) continue;
+          if (idx < 0 || idx >= numHoles) continue;
           const localValue = cached.scores[idx];
           next[idx] = localValue;
           enqueue(playerId, holeNumber, localValue);
@@ -85,7 +78,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
 
       return next;
     },
-    [tournamentId, eventId, enqueue]
+    [tournamentId, eventId, enqueue, numHoles]
   );
 
   // Hydrate all players' scores from the server whenever the (event, players) key changes.
@@ -177,14 +170,14 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
     return () => window.removeEventListener('focus', onFocus);
   }, [canPersist, tournamentId, eventId, playerIds, applyPlayerRound]);
 
-  const holeIndex = tabToHoleIndex(activeTab);
+  const holeIndex = currentTab?.kind === 'hole' ? currentTab.holeNumber - 1 : null;
   const currentHoleNumber = holeIndex !== null ? holeIndex + 1 : null;
 
   const bumpScore = useCallback(
     (playerId: string, delta: 1 | -1) => {
       if (holeIndex === null) return;
       setScoresByPlayer(prev => {
-        const current = prev[playerId] ?? emptyScores();
+        const current = prev[playerId] ?? emptyScores(numHoles);
         const nextArr = [...current];
         const value = nextArr[holeIndex];
 
@@ -206,7 +199,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
         return { ...prev, [playerId]: nextArr };
       });
     },
-    [holeIndex, enqueue, canPersist]
+    [holeIndex, enqueue, canPersist, numHoles]
   );
 
   const handleIncrement = useCallback((playerId: string) => bumpScore(playerId, 1), [bumpScore]);
@@ -223,7 +216,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
   // Aggregate per-hole indicators for the footer nav.
   const holeIndicators = useMemo<HoleIndicator[]>(() => {
     const result: HoleIndicator[] = [];
-    for (let idx = 0; idx < 18; idx++) {
+    for (let idx = 0; idx < numHoles; idx++) {
       const hole = idx + 1;
       let anyError = false;
       let anyPending = false;
@@ -245,7 +238,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
       else result.push('empty');
     }
     return result;
-  }, [playerIds, statuses, scoresByPlayer]);
+  }, [playerIds, statuses, scoresByPlayer, numHoles]);
 
   const rowsForHole = useMemo(() => {
     if (currentHoleNumber === null) return [];
@@ -258,7 +251,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
       let strokesSoFar = 0;
       let parSoFar = 0;
       if (pScores) {
-        for (let i = 0; i < 18; i++) {
+        for (let i = 0; i < numHoles; i++) {
           const v = pScores[i];
           if (v !== null && v !== undefined) {
             strokesSoFar += v;
@@ -279,13 +272,32 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
         syncStatus: canPersist ? syncStatus : undefined,
       };
     });
-  }, [currentHoleNumber, players, scoresByPlayer, pars, getPlayerStatuses, canPersist]);
+  }, [currentHoleNumber, players, scoresByPlayer, pars, getPlayerStatuses, canPersist, numHoles]);
 
   const renderContent = () => {
-    if (activeTab === 9) {
-      return <FrontNineSummary pars={pars} players={players} scoresByPlayer={scoresByPlayer} />;
+    if (currentTab?.kind === 'front9') {
+      return (
+        <HoleRangeSummary
+          title="Front Nine Summary"
+          pars={pars.slice(0, 9)}
+          startHole={1}
+          players={players}
+          scoresByPlayer={scoresByPlayer}
+        />
+      );
     }
-    if (activeTab === 19) {
+    if (currentTab?.kind === 'back9') {
+      return (
+        <HoleRangeSummary
+          title="Back Nine Summary"
+          pars={pars.slice(9, 18)}
+          startHole={10}
+          players={players}
+          scoresByPlayer={scoresByPlayer}
+        />
+      );
+    }
+    if (currentTab?.kind === 'full') {
       return <FullRoundSummary pars={pars} players={players} scoresByPlayer={scoresByPlayer} />;
     }
     if (holeIndex !== null && currentHoleNumber !== null) {
@@ -331,6 +343,7 @@ export default function ScorecardShell({ event, players, pars }: ScorecardShellP
       <HoleFooterNav
         activeTab={activeTab}
         holeIndicators={holeIndicators}
+        tabs={tabs}
         onTabChange={handleTabChange}
       />
     </Box>

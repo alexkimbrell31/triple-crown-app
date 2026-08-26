@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { AuthRequest } from '@/middleware/auth';
 import { scoreService } from '@/services/scoreService';
+import { EventQueries } from '@/db/queries';
 
 export class ScoreController {
   static listByTournament(req: Request, res: Response): void {
@@ -105,8 +106,10 @@ export class ScoreController {
         return;
       }
 
-      if (holeNumber < 1 || holeNumber > 18) {
-        res.status(400).json({ error: 'holeNumber must be between 1 and 18' });
+      const event = EventQueries.getEventById(eventId);
+      const maxHole = event?.holePars.length || 18;
+      if (holeNumber < 1 || holeNumber > maxHole) {
+        res.status(400).json({ error: `holeNumber must be between 1 and ${maxHole}` });
         return;
       }
 

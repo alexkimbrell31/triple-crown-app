@@ -22,7 +22,7 @@ interface QueuedWrite {
   timerId: ReturnType<typeof setTimeout> | null;
 }
 
-/** Per-hole status keyed by hole number (1–18). */
+/** Per-hole status keyed by 1-based hole number. */
 export type PlayerHoleStatuses = Record<number, HoleSyncStatus>;
 
 export interface UseHoleScoreSyncResult {
